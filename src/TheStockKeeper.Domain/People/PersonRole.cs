@@ -1,9 +1,10 @@
 using System.Collections.Immutable;
 using TheStockKeeper.Domain.Common.Results;
+using TheStockKeeper.Domain.Common;
 
 namespace TheStockKeeper.Domain.People;
 
-public sealed record PersonRole
+public sealed record PersonRole : IReconstitutable<PersonRole, string>
 {
     public static readonly PersonRole Customer = new("Customer");
     public static readonly PersonRole Supplier = new("Supplier");
@@ -14,6 +15,11 @@ public sealed record PersonRole
     private PersonRole(string value)
     {
         Value = value;
+    }
+
+    public static PersonRole FromStorage(string role)
+    {
+        return All.First(r => r.Value == role);
     }
 
     public static Result<PersonRole> From(string role)

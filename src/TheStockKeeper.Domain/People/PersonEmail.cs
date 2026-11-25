@@ -1,8 +1,9 @@
 using TheStockKeeper.Domain.Common.Results;
+using TheStockKeeper.Domain.Common;
 
 namespace TheStockKeeper.Domain.People;
 
-public sealed record PersonEmail
+public sealed record PersonEmail : IReconstitutable<PersonEmail, string>
 {
     public const int MaxTrimmedLength = 254;
     public string Value { get; }
@@ -10,6 +11,11 @@ public sealed record PersonEmail
     private PersonEmail(string email)
     {
         Value = email;
+    }
+
+    public static PersonEmail FromStorage(string email)
+    {
+        return new PersonEmail(email);
     }
 
     public override string ToString()

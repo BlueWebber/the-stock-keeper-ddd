@@ -1,14 +1,20 @@
+using TheStockKeeper.Domain.Common;
 using TheStockKeeper.Domain.Common.Results;
 
 namespace TheStockKeeper.Domain.People;
 
-public sealed record PersonId
+public sealed record PersonId : IReconstitutable<PersonId, Guid>
 {
     public Guid Value { get; }
 
     private PersonId()
     {
         Value = Guid.NewGuid();
+    }
+
+    public static PersonId FromStorage(Guid id)
+    {
+        return new PersonId(id);
     }
 
     private PersonId(Guid id)

@@ -1,10 +1,11 @@
 using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 using TheStockKeeper.Domain.Common.Results;
+using TheStockKeeper.Domain.Common;
 
 namespace TheStockKeeper.Domain.People;
 
-public sealed partial record PersonPhone
+public sealed partial record PersonPhone : IReconstitutable<PersonPhone, string>
 {
     public const int NormalizedLength = 11;
     public const string AllowedCountryCode = "+20";
@@ -17,6 +18,11 @@ public sealed partial record PersonPhone
     private PersonPhone(string normalizedPhoneNumber)
     {
         PhoneNumber = normalizedPhoneNumber;
+    }
+
+    public static PersonPhone FromStorage(string phone)
+    {
+        return new PersonPhone(phone);
     }
 
     public static Result<PersonPhone> From(string phone)
