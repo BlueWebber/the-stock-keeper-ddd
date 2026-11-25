@@ -1,0 +1,6 @@
+@TheStockKeeper.Api_HostAddress = http://localhost:5268
+
+GET {{TheStockKeeper.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
