@@ -1,7 +1,12 @@
+using TheStockKeeper.Infrastructure;
+
+DotNetEnv.Env.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
+builder.AddInfrastructure();
 builder.Services.AddControllers();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

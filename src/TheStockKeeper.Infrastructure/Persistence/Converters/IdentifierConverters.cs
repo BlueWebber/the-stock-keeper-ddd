@@ -6,5 +6,5 @@ namespace TheStockKeeper.Infrastructure.Persistence.Converters;
 internal sealed class PersonIdConverter()
     : ValueConverter<PersonId, Guid>(
         id => id.Value,
-        value => PersonId.From(value).Expect("a stored person ID should be valid")
+        value => PersonId.FromStorage(value)
     );
