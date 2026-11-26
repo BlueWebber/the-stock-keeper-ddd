@@ -6,8 +6,9 @@ Events are listed in past tense, roughly in the order they happen across the bus
 - **ProductDetailsChanged** — a product's descriptive details (e.g. name) were corrected.
 - **ProductBuyPriceChanged** — the price we pay suppliers for a product was changed.
 - **ProductSellPriceChanged** — the price we charge customers for a product was changed.
-- **PersonRegistered** — a new person (individual or company) was recorded as either a customer or a supplier, with contact details.
-- **PersonContactDetailsChanged** — a person's name, phone, email, or address was changed.
+- **PersonRegistered** — a new person (individual or company) was recorded as either a customer or a supplier, with contact details and an optional note.
+- **PersonContactDetailsChanged** — a person's name, phone, or email was changed.
+- **PersonNoteChanged** — a person's note was set, edited, or cleared.
 - **BuyInvoiceDrafted** — a buy invoice was started for a supplier.
 - **BuyInvoiceLineAdded** — a product and quantity were added to a draft buy invoice, capturing the product's current buy price.
 - **BuyInvoiceLineQuantityChanged** — the quantity on a draft buy invoice line was changed.

@@ -8,4 +8,6 @@ public sealed record PersonSummary
     public required PersonName Name { get; init; }
     public PersonEmail? Email { get; init; }
     public PersonPhone? Phone { get; init; }
+
+    public PersonNote? Note { get; init; }
 }

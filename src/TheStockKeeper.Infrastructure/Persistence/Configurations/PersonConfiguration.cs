@@ -9,6 +9,7 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
 {
     public void Configure(EntityTypeBuilder<Person> builder)
     {
+        builder.ToTable("People");
         builder.HasKey(p => p.Id);
         builder.Property(p => p.Id).HasConversion<PersonIdConverter>();
         builder
@@ -23,6 +24,9 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
         builder
             .Property(p => p.Role)
             .HasConversion(role => role.Value, value => PersonRole.FromStorage(value));
+        builder
+            .Property(p => p.Note)
+            .HasConversion(note => note!.Value, value => PersonNote.FromStorage(value));
         builder.Property<uint>("Version").IsRowVersion();
     }
 }

@@ -20,6 +20,8 @@ public sealed record PersonSummaryResponse
     public string? Email { get; init; }
     public string? Phone { get; init; }
 
+    public string? Note { get; init; }
+
     public static PersonSummaryResponse From(PersonSummary summary)
     {
         return new PersonSummaryResponse
@@ -28,6 +30,7 @@ public sealed record PersonSummaryResponse
             Name = summary.Name.FullName,
             Email = summary.Email?.Value,
             Phone = summary.Phone?.PhoneNumber,
+            Note = summary.Note?.Value,
         };
     }
 }

@@ -8,6 +8,7 @@ public static class PersonErrors
     {
         public static readonly Reason NoEmailNorPhone = new("person.mustHaveEmailOrPhone");
     }
+
     public static class Id
     {
         public static readonly Reason Empty = new("personId.empty");
@@ -19,6 +20,15 @@ public static class PersonErrors
         public static readonly Reason TooLong = new(
             "personName.tooLong",
             ("max", PersonName.MaxTrimmedLength)
+        );
+    }
+
+    public static class Note
+    {
+        public static readonly Reason Required = new("personNote.required");
+        public static readonly Reason TooLong = new(
+            "personNote.tooLong",
+            ("max", PersonNote.MaxTrimmedLength)
         );
     }
 

@@ -27,6 +27,7 @@ internal sealed class PersonQueries(StockKeeperContext db) : IPersonQueries
                     Name = p.Name,
                     Email = p.Email,
                     Phone = p.Phone,
+                    Note = p.Note,
                 })
                 .ToListAsync(ct)
         ).AsReadOnly();
