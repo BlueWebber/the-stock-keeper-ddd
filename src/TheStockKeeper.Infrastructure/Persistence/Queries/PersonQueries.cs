@@ -21,14 +21,7 @@ internal sealed class PersonQueries(StockKeeperContext db) : IPersonQueries
                 .ThenBy(p => p.Id)
                 .Skip(skip)
                 .Take(take)
-                .Select(p => new PersonSummary
-                {
-                    Id = p.Id,
-                    Name = p.Name,
-                    Email = p.Email,
-                    Phone = p.Phone,
-                    Note = p.Note,
-                })
+                .ProjectTo<Person, PersonSummary>()
                 .ToListAsync(ct)
         ).AsReadOnly();
     }

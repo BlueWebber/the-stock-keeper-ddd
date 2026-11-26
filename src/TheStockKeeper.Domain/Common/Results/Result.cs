@@ -206,6 +206,28 @@ public sealed record Result : IUnion, IHasPlaces
     public static Result<T> MustExist<T>(T? value, Reason reason)
         where T : class => value is null ? new Rejected(reason) : new Success<T>(value);
 
+    // An optional input: null (not sent) is a success holding no value; anything else goes through `parse`, its value
+    // wrapped and its failure kept. Either way the result is one value, so the field reserves its slot on every run
+    // (R1, R9): read it with GetResult<Optional<T>>(name). Place it with Under like any value (R2), and pass the raw,
+    // unplaced parse (a factory such as PersonEmail.Create), so its places start at the root.
+    //   Result.Optional(command.Email, PersonEmail.Create).Under(nameof(command.Email))
+    public static Result<Optional<T>> Optional<TIn, T>(TIn? input, Func<TIn, Result<T>> parse)
+        where TIn : class
+        where T : class => Optional(input is not null, () => parse(input!));
+
+    // The same for anything else: several inputs, or value types (decimal?). The caller says what "sent" means, and
+    // `parse` runs only when it's true, so it may dereference the inputs it was given.
+    //   Result.Optional(command.Amount is not null, () => Money.Create(command.Amount!.Value, command.Currency!))
+    public static Result<Optional<T>> Optional<T>(bool sent, Func<Result<T>> parse)
+        where T : class =>
+        !sent
+            ? new Success<Optional<T>>(Results.Optional<T>.None)
+            : parse() switch
+            {
+                Success<T> success => new Success<Optional<T>>(Results.Optional<T>.Some(success.Content)),
+                Failure failure => new Result<Optional<T>>(failure),
+            };
+
     // The generated Equals would compare the list by reference. A success's slots come from its entries, which
     // Value already compares.
     public bool Equals(Result? other) =>

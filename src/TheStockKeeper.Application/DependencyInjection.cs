@@ -9,6 +9,7 @@ public static class DependencyInjection
     public static IHostApplicationBuilder AddApplication(this IHostApplicationBuilder builder)
     {
         builder.Services.AddScoped<GetPeopleHandler>();
+        builder.Services.AddScoped<RegisterPersonHandler>();
 
         return builder;
     }

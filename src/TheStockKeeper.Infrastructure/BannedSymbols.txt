@@ -1,0 +1,9 @@
+# Read by Microsoft.CodeAnalysis.BannedApiAnalyzers (this project only): any use is error RS0030.
+# Documentation-comment IDs; the text after ';' is the message the IDE shows.
+#
+# Read models are built only through ProjectTo<TIn, TOut>(), from their registered IProjectable projection, so a
+# query and a command can't map the same read model differently, and nothing is projected in memory after a query ran.
+M:System.Linq.Queryable.Select``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}});Use ProjectTo<TIn, TOut>() with the read model's registered projection
+M:System.Linq.Queryable.Select``2(System.Linq.IQueryable{``0},System.Linq.Expressions.Expression{System.Func{``0,System.Int32,``1}});Use ProjectTo<TIn, TOut>() with the read model's registered projection
+M:System.Linq.Enumerable.Select``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,``1});Project in the query with ProjectTo<TIn, TOut>(), not in memory after it ran
+M:System.Linq.Enumerable.Select``2(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.Int32,``1});Project in the query with ProjectTo<TIn, TOut>(), not in memory after it ran

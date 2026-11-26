@@ -36,7 +36,8 @@ public sealed class GetPeopleHandler(IPersonQueries personQueries)
         var role = parseSuccess.GetResult<PersonRole>(nameof(GetPeopleQuery.Role));
 
         return new Success<IReadOnlyCollection<PersonSummary>>(
-            await personQueries.ListByRole(role, query.Page * EntriesPerPage, EntriesPerPage, ct)
+            // Pages are one-based: page 1 skips nothing.
+            await personQueries.ListByRole(role, (query.Page - 1) * EntriesPerPage, EntriesPerPage, ct)
         );
     }
 }
