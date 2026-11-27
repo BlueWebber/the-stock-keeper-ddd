@@ -1,9 +1,10 @@
-using TheStockKeeper.Domain.Common.Results;
 using Microsoft.AspNetCore.Diagnostics;
+using TheStockKeeper.Domain.Common.Results;
 
 namespace TheStockKeeper.Api.Errors;
 
-internal sealed class KnownExceptionsHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler
+internal sealed class KnownExceptionsHandler(IProblemDetailsService problemDetailsService)
+    : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext,

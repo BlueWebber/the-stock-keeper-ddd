@@ -23,6 +23,9 @@ public sealed class Product : AggregateRoot<ProductId>
     public DateOnly? LastRestock { get; }
     public DateOnly? NextRestock { get; }
 
+    // Soft delete: not null = archived (hidden from lists, refused on new invoice lines, still amendable). UTC.
+    public DateTime? ArchivedAt { get; }
+
     private Product(
         ProductId id,
         ProductName name,
@@ -31,7 +34,8 @@ public sealed class Product : AggregateRoot<ProductId>
         Money sellPrice,
         ProductNote? note,
         DateOnly? lastRestock,
-        DateOnly? nextRestock
+        DateOnly? nextRestock,
+        DateTime? archivedAt
     )
         : base(id)
     {
@@ -42,6 +46,7 @@ public sealed class Product : AggregateRoot<ProductId>
         Note = note;
         LastRestock = lastRestock;
         NextRestock = nextRestock;
+        ArchivedAt = archivedAt;
     }
 
     private static Result ValidNextRestock(DateOnly today, DateOnly? nextRestock)
@@ -93,7 +98,9 @@ public sealed class Product : AggregateRoot<ProductId>
             quantityInStorage > 0
                 ? today
                 : null,
-            nextRestock
+            nextRestock,
+            // a new product isn't archived
+            archivedAt: null
         );
         return new Success<Product>(product);
     }

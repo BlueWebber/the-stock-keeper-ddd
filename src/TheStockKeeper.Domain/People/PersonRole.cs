@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
-using TheStockKeeper.Domain.Common.Results;
 using TheStockKeeper.Domain.Common;
+using TheStockKeeper.Domain.Common.Results;
 
 namespace TheStockKeeper.Domain.People;
 

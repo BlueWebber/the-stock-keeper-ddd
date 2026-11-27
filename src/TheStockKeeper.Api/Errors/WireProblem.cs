@@ -1,9 +1,9 @@
 using System.Text.Json.Serialization;
-using TheStockKeeper.Domain.Common.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
+using TheStockKeeper.Domain.Common.Results;
 using MvcJsonOptions = Microsoft.AspNetCore.Mvc.JsonOptions;
 
 namespace TheStockKeeper.Api.Errors;
@@ -21,7 +21,11 @@ internal static class WireProblem
 {
     private const string ValidationTitle = "One or more validation errors occurred.";
 
-    public static ProblemDetails Build(IEnumerable<Issue> issues, int statusCode, HttpContext httpContext)
+    public static ProblemDetails Build(
+        IEnumerable<Issue> issues,
+        int statusCode,
+        HttpContext httpContext
+    )
     {
         List<Issue> all = [.. issues];
 
@@ -48,7 +52,9 @@ internal static class WireProblem
 
         // A refused request (400, 422) keeps the validation title; anything else gets its reason phrase ("Not Found",
         // "Conflict"), which the factory alone would replace with its own wording for some statuses.
-        var title = statusCode is StatusCodes.Status400BadRequest or StatusCodes.Status422UnprocessableEntity
+        var title = statusCode
+            is StatusCodes.Status400BadRequest
+                or StatusCodes.Status422UnprocessableEntity
             ? ValidationTitle
             : ReasonPhrases.GetReasonPhrase(statusCode);
         var problem = services
@@ -71,7 +77,10 @@ internal static class WireProblem
                 continue;
             }
 
-            var field = string.Join('.', issue.Path.Select(segment => namingPolicy?.ConvertName(segment) ?? segment));
+            var field = string.Join(
+                '.',
+                issue.Path.Select(segment => namingPolicy?.ConvertName(segment) ?? segment)
+            );
             if (!errors.TryGetValue(field, out var entries))
             {
                 errors[field] = entries = [];

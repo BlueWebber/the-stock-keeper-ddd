@@ -14,14 +14,13 @@ public partial class _20261126054903_AddPersonNote : Migration
             name: "Note",
             table: "Person",
             type: "text",
-            nullable: true);
+            nullable: true
+        );
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropColumn(
-            name: "Note",
-            table: "Person");
+        migrationBuilder.DropColumn(name: "Note", table: "Person");
     }
 }

@@ -18,7 +18,9 @@ public static class DependencyInjection
         services.AddControllers(options =>
         {
             // The framework's 400s key fields by their JSON names ("page"), like the 422s from ToProblem.
-            options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+            options.ModelMetadataDetailsProviders.Add(
+                new SystemTextJsonValidationMetadataProvider()
+            );
 
             // The framework's model-binding messages are its localization hook, so they return our codes, and
             // InvalidRequest reads them as codes. (A missing [Required] field gets its code from the attribute.)

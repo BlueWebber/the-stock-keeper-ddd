@@ -20,18 +20,18 @@ public partial class _20261125120555_InitialCreate : Migration
                 Email = table.Column<string>(type: "text", nullable: true),
                 Phone = table.Column<string>(type: "text", nullable: true),
                 Role = table.Column<string>(type: "text", nullable: false),
-                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
+                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
             },
             constraints: table =>
             {
                 table.PrimaryKey("PK_Person", x => x.Id);
-            });
+            }
+        );
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropTable(
-            name: "Person");
+        migrationBuilder.DropTable(name: "Person");
     }
 }

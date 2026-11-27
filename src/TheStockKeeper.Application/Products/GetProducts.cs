@@ -18,7 +18,9 @@ public sealed class GetProductsHandler(IProductQueries productQueries)
     {
         if (query.Page < 1)
         {
-            return new Rejected(ProductApplicationErrors.PageLessThanOne).Under(nameof(GetProductsQuery.Page));
+            return new Rejected(ProductApplicationErrors.PageLessThanOne).Under(
+                nameof(GetProductsQuery.Page)
+            );
         }
 
         return new Success<IReadOnlyCollection<ProductSummary>>(

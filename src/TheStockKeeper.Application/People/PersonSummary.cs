@@ -23,5 +23,6 @@ public sealed record PersonSummary : IProjectable<Person, PersonSummary>
         };
 
     // For a command's response: the row of the person it just saved, by the same mapping the table's query uses.
-    internal static PersonSummary From(Person person) => Projections<Person, PersonSummary>.Map(person);
+    internal static PersonSummary From(Person person) =>
+        Projections<Person, PersonSummary>.Map(person);
 }

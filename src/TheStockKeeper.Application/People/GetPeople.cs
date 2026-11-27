@@ -37,7 +37,12 @@ public sealed class GetPeopleHandler(IPersonQueries personQueries)
 
         return new Success<IReadOnlyCollection<PersonSummary>>(
             // Pages are one-based: page 1 skips nothing.
-            await personQueries.ListByRole(role, (query.Page - 1) * EntriesPerPage, EntriesPerPage, ct)
+            await personQueries.ListByRole(
+                role,
+                (query.Page - 1) * EntriesPerPage,
+                EntriesPerPage,
+                ct
+            )
         );
     }
 }

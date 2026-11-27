@@ -31,6 +31,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasConversion(n => n!.Value, value => ProductNote.FromStorage(value));
         builder.Property(p => p.LastRestock);
         builder.Property(p => p.NextRestock);
+        builder.Property(p => p.ArchivedAt);
         builder.Property<uint>("Version").IsRowVersion();
     }
 }

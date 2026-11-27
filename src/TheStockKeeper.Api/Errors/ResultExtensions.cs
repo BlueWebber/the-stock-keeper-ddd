@@ -1,5 +1,5 @@
-using TheStockKeeper.Domain.Common.Results;
 using Microsoft.AspNetCore.Mvc;
+using TheStockKeeper.Domain.Common.Results;
 
 namespace TheStockKeeper.Api.Errors;
 
@@ -29,9 +29,21 @@ internal static class ResultExtensions
     private static IActionResult ToProblem(this Failure failure, ControllerBase controller) =>
         failure switch
         {
-            Rejected rejected => Problem(rejected.Issues, StatusCodes.Status422UnprocessableEntity, controller),
-            NotFound notFound => Problem(notFound.Issues, StatusCodes.Status404NotFound, controller),
-            Conflict conflict => Problem(conflict.Issues, StatusCodes.Status409Conflict, controller),
+            Rejected rejected => Problem(
+                rejected.Issues,
+                StatusCodes.Status422UnprocessableEntity,
+                controller
+            ),
+            NotFound notFound => Problem(
+                notFound.Issues,
+                StatusCodes.Status404NotFound,
+                controller
+            ),
+            Conflict conflict => Problem(
+                conflict.Issues,
+                StatusCodes.Status409Conflict,
+                controller
+            ),
             Unavailable unavailable => Problem(
                 unavailable.Issues,
                 StatusCodes.Status503ServiceUnavailable,
@@ -43,7 +55,11 @@ internal static class ResultExtensions
         new($"Cannot convert, handle Success before calling {nameof(ToProblem)}");
 
     // An ObjectResult with the problem content type, as controller.Problem would return, but with WireProblem's body.
-    private static ObjectResult Problem(IReadOnlyList<Issue> issues, int statusCode, ControllerBase controller) =>
+    private static ObjectResult Problem(
+        IReadOnlyList<Issue> issues,
+        int statusCode,
+        ControllerBase controller
+    ) =>
         new(WireProblem.Build(issues, statusCode, controller.HttpContext))
         {
             StatusCode = statusCode,

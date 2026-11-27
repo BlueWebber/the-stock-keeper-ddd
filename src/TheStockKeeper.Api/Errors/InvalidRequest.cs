@@ -1,6 +1,6 @@
-using TheStockKeeper.Domain.Common.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using TheStockKeeper.Domain.Common.Results;
 
 namespace TheStockKeeper.Api.Errors;
 
@@ -36,7 +36,11 @@ internal static class InvalidRequest
             }
         }
 
-        var problem = WireProblem.Build(issues, StatusCodes.Status400BadRequest, context.HttpContext);
+        var problem = WireProblem.Build(
+            issues,
+            StatusCodes.Status400BadRequest,
+            context.HttpContext
+        );
         return new ObjectResult(problem)
         {
             StatusCode = StatusCodes.Status400BadRequest,
@@ -45,7 +49,8 @@ internal static class InvalidRequest
     }
 
     // "" (an empty body) and "$" (the JSON document) mean the whole body; "$.copyId" is a place inside it.
-    private static bool IsBody(string key) => key is "" or "$" || key.StartsWith("$.") || key.StartsWith("$[");
+    private static bool IsBody(string key) =>
+        key is "" or "$" || key.StartsWith("$.") || key.StartsWith("$[");
 
     private static Issue IssueFor(string key, ModelError error, ILogger logger)
     {

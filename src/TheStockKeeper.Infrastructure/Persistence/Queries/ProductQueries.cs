@@ -6,7 +6,11 @@ namespace TheStockKeeper.Infrastructure.Persistence.Queries;
 
 internal sealed class ProductQueries(StockKeeperContext db) : IProductQueries
 {
-    public async Task<IReadOnlyCollection<ProductSummary>> List(int skip, int take, CancellationToken ct)
+    public async Task<IReadOnlyCollection<ProductSummary>> List(
+        int skip,
+        int take,
+        CancellationToken ct
+    )
     {
         return (
             await db.Set<Product>()

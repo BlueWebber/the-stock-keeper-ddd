@@ -224,7 +224,9 @@ public sealed record Result : IUnion, IHasPlaces
             ? new Success<Optional<T>>(Results.Optional<T>.None)
             : parse() switch
             {
-                Success<T> success => new Success<Optional<T>>(Results.Optional<T>.Some(success.Content)),
+                Success<T> success => new Success<Optional<T>>(
+                    Results.Optional<T>.Some(success.Content)
+                ),
                 Failure failure => new Result<Optional<T>>(failure),
             };
 

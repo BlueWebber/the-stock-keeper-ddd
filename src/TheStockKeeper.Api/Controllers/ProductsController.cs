@@ -8,13 +8,21 @@ namespace TheStockKeeper.Api.Controllers;
 
 [ApiController]
 [Route("products")]
-public sealed class ProductsController(GetProductsHandler getProducts, CreateProductHandler createProduct)
-    : ControllerBase
+public sealed class ProductsController(
+    GetProductsHandler getProducts,
+    CreateProductHandler createProduct
+) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> List([FromQuery] GetProductsRequest request, CancellationToken ct)
+    public async Task<IActionResult> List(
+        [FromQuery] GetProductsRequest request,
+        CancellationToken ct
+    )
     {
-        var result = await getProducts.HandleAsync(new GetProductsQuery { Page = request.Page }, ct);
+        var result = await getProducts.HandleAsync(
+            new GetProductsQuery { Page = request.Page },
+            ct
+        );
         if (result is not Success<IReadOnlyCollection<ProductSummary>> { Content: var products })
         {
             return result.ToProblem(this);
@@ -24,7 +32,10 @@ public sealed class ProductsController(GetProductsHandler getProducts, CreatePro
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateProductRequest request, CancellationToken ct)
+    public async Task<IActionResult> Create(
+        [FromBody] CreateProductRequest request,
+        CancellationToken ct
+    )
     {
         var result = await createProduct.HandleAsync(
             new CreateProductCommand

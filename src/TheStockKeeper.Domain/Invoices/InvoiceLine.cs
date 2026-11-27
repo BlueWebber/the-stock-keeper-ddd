@@ -69,17 +69,71 @@ public sealed class InvoiceLine : Entity<InvoiceLineId>
         Snapshot = snapshot;
     }
 
+    // Line numbers are the printed Sno: 1, 2, 3, ... (zero and negatives refused).
+    private static Result ValidLineNumber(int lineNumber)
+    {
+        if (lineNumber < 1)
+        {
+            return new Rejected(InvoiceErrors.LineNumber.NotPositive);
+        }
+        return new Success();
+    }
+
+    // An invoice line sells or buys something: at least one unit.
+    private static Result ValidQuantity(int quantity)
+    {
+        if (quantity < 1)
+        {
+            return new Rejected(InvoiceErrors.Quantity.NotPositive);
+        }
+        return new Success();
+    }
+
+    // A fraction: 0.14 is 14%.
+    private static Result ValidTaxRate(decimal taxRate)
+    {
+        if (taxRate < MinTaxRate || taxRate > MaxTaxRate)
+        {
+            return new Rejected(InvoiceErrors.TaxRate.OutOfRange);
+        }
+        return new Success();
+    }
+
+    // Archived products stay amendable on old invoices, but can't go on new lines.
+    private static Result NotArchived(Product product)
+    {
+        if (product.ArchivedAt is not null)
+        {
+            return new Rejected(InvoiceErrors.ProductId.Archived);
+        }
+        return new Success();
+    }
+
+    public const decimal MinTaxRate = 0m;
+    public const decimal MaxTaxRate = 1m;
+
     public static Result<InvoiceLine> Create(
         InvoiceId parentId,
         int lineNumber,
-        ProductId productId,
         int quantity,
         Money unitPrice,
         Money discount,
         decimal taxRate,
-        string productName
+        Product product
     )
     {
+        // Checks before the arithmetic: Money's operators throw on misuse, so bad input must never reach them.
+        var checks = Result.Collect(
+            ValidLineNumber(lineNumber).Under(nameof(lineNumber)),
+            ValidQuantity(quantity).Under(nameof(quantity)),
+            ValidTaxRate(taxRate).Under(nameof(taxRate)),
+            NotArchived(product).Under(nameof(ProductId))
+        );
+        if (checks is Failure failure)
+        {
+            return failure;
+        }
+
         /*
          Net: max(0, Gross − Discount)
         Tax: Net × TaxRate, rounded to 2 places, MidpointRounding.AwayFromZero
@@ -97,14 +151,14 @@ public sealed class InvoiceLine : Entity<InvoiceLineId>
         }
         var tax = net * taxRate;
         var total = net + tax;
-        var snapshot = new InvoiceLineSnapshot { ProductName = productName };
+        var snapshot = new InvoiceLineSnapshot { ProductName = product.Name.Name };
 
         return new Success<InvoiceLine>(
             new InvoiceLine(
                 InvoiceLineId.New(),
                 parentId,
                 lineNumber,
-                productId,
+                product.Id,
                 quantity,
                 unitPrice,
                 discount,
