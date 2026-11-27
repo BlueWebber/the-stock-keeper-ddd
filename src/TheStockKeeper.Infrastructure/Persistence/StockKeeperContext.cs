@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using TheStockKeeper.Application.Common;
 using TheStockKeeper.Domain.Common;
@@ -17,6 +18,9 @@ internal sealed class StockKeeperContext(DbContextOptions<StockKeeperContext> op
         // one line per entity; a missing line fails loudly at the first Set<T>()
         modelBuilder.ApplyConfiguration(new PersonConfiguration());
         modelBuilder.ApplyConfiguration(new ProductConfiguration());
+        modelBuilder.ApplyConfiguration(new InvoiceLineConfiguration());
+        modelBuilder.ApplyConfiguration(new InvoiceConfiguration());
+        modelBuilder.ApplyConfiguration(new DocumentCounterConfiguration());
         IgnoreDomainEventsFromAggregateRoots(modelBuilder);
     }
 
@@ -75,5 +79,16 @@ internal sealed class StockKeeperContext(DbContextOptions<StockKeeperContext> op
         }
 
         return new Success();
+    }
+
+    async Task<ITransaction> IUnitOfWork.BeginTransactionAsync(CancellationToken ct) =>
+        new Transaction(await Database.BeginTransactionAsync(ct));
+
+    // Disposing an uncommitted EF transaction rolls it back, so an early return undoes everything inside it.
+    private sealed class Transaction(IDbContextTransaction transaction) : ITransaction
+    {
+        public Task CommitAsync(CancellationToken ct) => transaction.CommitAsync(ct);
+
+        public ValueTask DisposeAsync() => transaction.DisposeAsync();
     }
 }

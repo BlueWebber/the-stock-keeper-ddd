@@ -9,4 +9,6 @@ internal sealed class LocalTimeProvider : TimeProvider, ILocalTimeProvider
         TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
 
     public DateOnly Today() => DateOnly.FromDateTime(GetLocalNow().DateTime);
+
+    public DateTime UtcNow() => GetUtcNow().UtcDateTime;
 }

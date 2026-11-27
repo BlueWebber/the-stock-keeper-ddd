@@ -16,6 +16,15 @@ internal sealed class ProductRepository(StockKeeperContext db) : IProductReposit
             : new Success<Product>(product);
     }
 
+    public async Task<IReadOnlyDictionary<ProductId, Product>> FindByIdsAsync(
+        IReadOnlyCollection<ProductId> ids,
+        CancellationToken ct
+    )
+    {
+        var products = await db.Set<Product>().Where(p => ids.Contains(p.Id)).ToListAsync(ct);
+        return products.ToDictionary(p => p.Id);
+    }
+
     // No I/O: stages the insert; the unit of work's SaveChangesAsync writes it.
     public void Add(Product product)
     {

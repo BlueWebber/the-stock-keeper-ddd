@@ -43,8 +43,7 @@ public sealed class ProductsController(
                 Name = request.Name,
                 // Contract rule: no quantity sent means none in storage yet.
                 QuantityInStorage = request.QuantityInStorage ?? 0,
-                // [Required] has run: both prices are present here.
-                BuyPrice = request.BuyPrice!.Value,
+                // [Required] has run: the price is present here.
                 SellPrice = request.SellPrice!.Value,
                 Note = request.Note,
                 NextRestock = request.NextRestock,

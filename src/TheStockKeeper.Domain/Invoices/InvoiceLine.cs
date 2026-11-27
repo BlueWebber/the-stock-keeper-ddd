@@ -38,6 +38,38 @@ public sealed class InvoiceLine : Entity<InvoiceLineId>
     public Money Total { get; }
     public InvoiceLineSnapshot Snapshot { get; }
 
+    // For EF only: a JSON complex type (the snapshot) can't be bound through a constructor, so EF calls this one and
+    // sets it afterwards.
+    private InvoiceLine(
+        InvoiceLineId id,
+        InvoiceId parentId,
+        int lineNumber,
+        ProductId productId,
+        int quantity,
+        Money unitPrice,
+        Money discount,
+        decimal taxRate,
+        Money gross,
+        Money net,
+        Money tax,
+        Money total
+    )
+        : base(id)
+    {
+        ParentId = parentId;
+        LineNumber = lineNumber;
+        ProductId = productId;
+        Quantity = quantity;
+        UnitPrice = unitPrice;
+        Discount = discount;
+        TaxRate = taxRate;
+        Gross = gross;
+        Net = net;
+        Tax = tax;
+        Total = total;
+        Snapshot = null!;
+    }
+
     private InvoiceLine(
         InvoiceLineId id,
         InvoiceId parentId,

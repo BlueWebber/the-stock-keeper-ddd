@@ -10,7 +10,6 @@ public sealed record CreateProductCommand
 {
     public required string Name { get; init; }
     public required int QuantityInStorage { get; init; }
-    public required decimal BuyPrice { get; init; }
     public required decimal SellPrice { get; init; }
     public string? Note { get; init; }
     public DateOnly? NextRestock { get; init; }
@@ -29,7 +28,6 @@ public sealed class CreateProductHandler(
     {
         var parsed = Result.Collect(
             ProductName.Create(command.Name).Under(nameof(command.Name)),
-            Money.Of(command.BuyPrice).Under(nameof(command.BuyPrice)),
             Money.Of(command.SellPrice).Under(nameof(command.SellPrice)),
             Result.Optional(command.Note, ProductNote.Create).Under(nameof(command.Note))
         );
@@ -40,14 +38,12 @@ public sealed class CreateProductHandler(
         }
 
         var name = parseSuccess.GetResult<ProductName>(nameof(command.Name));
-        var buyPrice = parseSuccess.GetResult<Money>(nameof(command.BuyPrice));
         var sellPrice = parseSuccess.GetResult<Money>(nameof(command.SellPrice));
         var note = parseSuccess.GetResult<Optional<ProductNote>>(nameof(command.Note));
 
         var create = Product.Create(
             name,
             command.QuantityInStorage,
-            buyPrice,
             sellPrice,
             note,
             timeProvider.Today(),

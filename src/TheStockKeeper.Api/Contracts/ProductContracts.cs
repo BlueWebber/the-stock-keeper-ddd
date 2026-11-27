@@ -15,11 +15,13 @@ public sealed record ProductSummaryResponse
     public required Guid Id { get; init; }
     public required string Name { get; init; }
     public required int QuantityInStorage { get; init; }
-    public required decimal BuyPrice { get; init; }
     public required decimal SellPrice { get; init; }
     public string? Note { get; init; }
     public DateOnly? LastRestock { get; init; }
     public DateOnly? NextRestock { get; init; }
+
+    // Opaque: an invoice draft sends it back unchanged with each line, so the server can refuse a stale draft.
+    public required uint Version { get; init; }
 
     public static ProductSummaryResponse From(ProductSummary summary)
     {
@@ -28,11 +30,11 @@ public sealed record ProductSummaryResponse
             Id = summary.Id.Value,
             Name = summary.Name.Name,
             QuantityInStorage = summary.QuantityInStorage,
-            BuyPrice = summary.BuyPrice.Amount,
             SellPrice = summary.SellPrice.Amount,
             Note = summary.Note?.Value,
             LastRestock = summary.LastRestock,
             NextRestock = summary.NextRestock,
+            Version = summary.Version,
         };
     }
 }
@@ -47,9 +49,6 @@ public sealed record CreateProductRequest
     public int? QuantityInStorage { get; init; }
 
     // Value types: nullable + [Required], so a missing price is a 400 under its field instead of a silent 0.
-    [Required(ErrorMessage = RequestErrors.Required)]
-    public decimal? BuyPrice { get; init; }
-
     [Required(ErrorMessage = RequestErrors.Required)]
     public decimal? SellPrice { get; init; }
 

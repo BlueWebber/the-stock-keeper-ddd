@@ -14,6 +14,8 @@ internal sealed class ProductQueries(StockKeeperContext db) : IProductQueries
     {
         return (
             await db.Set<Product>()
+                // Archived products are hidden from lists (they stay loadable by ID, for amendments).
+                .Where(p => p.ArchivedAt == null)
                 // The ID breaks ties between equal names, so paging never repeats or skips a row.
                 .OrderBy(p => p.Name)
                 .ThenBy(p => p.Id)

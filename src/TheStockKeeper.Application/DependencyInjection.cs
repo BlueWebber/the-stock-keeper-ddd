@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using TheStockKeeper.Application.Invoices;
 using TheStockKeeper.Application.People;
 using TheStockKeeper.Application.Products;
 
@@ -13,6 +14,8 @@ public static class DependencyInjection
         builder.Services.AddScoped<RegisterPersonHandler>();
         builder.Services.AddScoped<GetProductsHandler>();
         builder.Services.AddScoped<CreateProductHandler>();
+        builder.Services.AddScoped<GetInvoicesHandler>();
+        builder.Services.AddScoped<IssueInvoiceHandler>();
 
         return builder;
     }

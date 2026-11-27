@@ -4,4 +4,7 @@ namespace TheStockKeeper.Application.Time;
 public interface ILocalTimeProvider
 {
     DateOnly Today();
+
+    // The current instant in UTC (Kind = Utc), for timestamps stored in the database.
+    DateTime UtcNow();
 }

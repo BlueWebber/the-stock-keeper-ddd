@@ -29,8 +29,34 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
     public Money Net { get; }
     public Money Tax { get; }
     public Money Total { get; }
-    public IReadOnlyCollection<InvoiceLine> Lines { get; } = [];
+    // EF fills the field (found by name) when loading; the repository's Include orders it by LineNumber.
+    private readonly List<InvoiceLine> _lines = [];
+    public IReadOnlyCollection<InvoiceLine> Lines => _lines;
     public InvoiceSnapshot Snapshot { get; }
+
+    // For EF only: navigations (the lines) and JSON complex types (the snapshot) can't be bound through a constructor,
+    // so EF calls this one and sets those two afterwards.
+    private Invoice(
+        InvoiceId id,
+        int? sellNumber,
+        SupplierBuyNumber? buyNumber,
+        DateTime issueDate,
+        PersonId counterpartyId,
+        Money net,
+        Money tax,
+        Money total
+    )
+        : base(id)
+    {
+        SellNumber = sellNumber;
+        BuyNumber = buyNumber;
+        IssueDate = issueDate;
+        CounterpartyId = counterpartyId;
+        Net = net;
+        Tax = tax;
+        Total = total;
+        Snapshot = null!;
+    }
 
     private Invoice(
         InvoiceId id,
@@ -53,7 +79,7 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
         Net = net;
         Tax = tax;
         Total = total;
-        Lines = invoiceLines;
+        _lines = [.. invoiceLines];
         Snapshot = snapshot;
     }
 

@@ -17,21 +17,13 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .Property(p => p.Name)
             .HasConversion(n => n.Name, value => ProductName.FromStorage(value));
         builder.Property(p => p.QuantityInStorage);
-        // numeric(18, 2): whole piastres, exactly, as Money allows.
-        builder
-            .Property(p => p.BuyPrice)
-            .HasConversion(b => b.Amount, value => Money.FromStorage(value))
-            .HasPrecision(18, 2);
-        builder
-            .Property(p => p.SellPrice)
-            .HasConversion(s => s.Amount, value => Money.FromStorage(value))
-            .HasPrecision(18, 2);
+        builder.Property(p => p.SellPrice).HasConversion<MoneyConverter>();
         builder
             .Property(p => p.Note)
             .HasConversion(n => n!.Value, value => ProductNote.FromStorage(value));
         builder.Property(p => p.LastRestock);
         builder.Property(p => p.NextRestock);
         builder.Property(p => p.ArchivedAt);
-        builder.Property<uint>("Version").IsRowVersion();
+        builder.Property(p => p.Version).HasColumnName("xmin").IsRowVersion();
     }
 }

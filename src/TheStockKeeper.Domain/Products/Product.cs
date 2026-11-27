@@ -15,22 +15,24 @@ next restock date
 public sealed class Product : AggregateRoot<ProductId>
 {
     public ProductName Name { get; }
-    public int QuantityInStorage { get; }
-    public Money BuyPrice { get; }
+    public int QuantityInStorage { get; private set; }
     public Money SellPrice { get; }
 
     public ProductNote? Note { get; }
-    public DateOnly? LastRestock { get; }
+    public DateOnly? LastRestock { get; private set; }
     public DateOnly? NextRestock { get; }
 
     // Soft delete: not null = archived (hidden from lists, refused on new invoice lines, still amendable). UTC.
     public DateTime? ArchivedAt { get; }
 
+    // REVIEW (added 2026-11-27): the row version (Postgres xmin), set by the database on every change. It's on the
+    // aggregate so the product list can hand it to an invoice draft, which sends it back to prove what it saw.
+    public uint Version { get; }
+
     private Product(
         ProductId id,
         ProductName name,
         int quantityInStorage,
-        Money buyPrice,
         Money sellPrice,
         ProductNote? note,
         DateOnly? lastRestock,
@@ -41,7 +43,6 @@ public sealed class Product : AggregateRoot<ProductId>
     {
         Name = name;
         QuantityInStorage = quantityInStorage;
-        BuyPrice = buyPrice;
         SellPrice = sellPrice;
         Note = note;
         LastRestock = lastRestock;
@@ -67,10 +68,22 @@ public sealed class Product : AggregateRoot<ProductId>
         return new Success();
     }
 
+    // REVIEW (added 2026-11-27): stock changes when an invoice is issued. A sale may oversell (stock goes negative,
+    // see specs: overselling is legal); a purchase restocks. Quantities come from invoice lines, already >= 1.
+    public void RecordSale(int quantity)
+    {
+        QuantityInStorage -= quantity;
+    }
+
+    public void RecordPurchase(int quantity, DateOnly today)
+    {
+        QuantityInStorage += quantity;
+        LastRestock = today;
+    }
+
     public static Result<Product> Create(
         ProductName name,
         int quantityInStorage,
-        Money buyPrice,
         Money sellPrice,
         ProductNote? note,
         DateOnly today,
@@ -91,7 +104,6 @@ public sealed class Product : AggregateRoot<ProductId>
             ProductId.New(),
             name,
             quantityInStorage,
-            buyPrice,
             sellPrice,
             note,
             // restocked means it holds something: a product added with none has never been restocked
