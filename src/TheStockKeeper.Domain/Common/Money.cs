@@ -43,12 +43,19 @@ public sealed record Money : IComparable<Money>, IReconstitutable<Money, decimal
 
     // Throws if the result would be negative: callers check first, so reaching it is a bug.
     public static Money operator -(Money left, Money right) =>
-        Of(left.Amount - right.Amount).Expect("a difference of amounts should not be negative (callers check first)");
+        Of(left.Amount - right.Amount)
+            .Expect("a difference of amounts should not be negative (callers check first)");
 
     public static Money operator *(Money money, int times) =>
         Of(money.Amount * times).Expect("an amount times a count should be a valid amount");
 
+    public static Money operator *(Money money, decimal factor) =>
+        Of(decimal.Round(money.Amount * factor, 2, MidpointRounding.AwayFromZero))
+            .Expect("an amount times a non-negative factor should be a valid amount");
+
     public static Money Min(Money left, Money right) => left <= right ? left : right;
+
+    public static Money Max(Money left, Money right) => left >= right ? left : right;
 
     public int CompareTo(Money? other) => other is null ? 1 : Amount.CompareTo(other.Amount);
 
