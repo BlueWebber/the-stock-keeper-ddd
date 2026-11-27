@@ -11,23 +11,23 @@ public static class PersonErrors
 
     public static class Id
     {
-        public static readonly Reason Empty = new("personId.empty");
+        public static readonly Reason Empty = new("id.empty");
     }
 
     public static class Name
     {
-        public static readonly Reason Required = new("personName.required");
+        public static readonly Reason Required = new("name.required");
         public static readonly Reason TooLong = new(
-            "personName.tooLong",
+            "name.tooLong",
             ("max", PersonName.MaxTrimmedLength)
         );
     }
 
     public static class Note
     {
-        public static readonly Reason Required = new("personNote.required");
+        public static readonly Reason Required = new("note.required");
         public static readonly Reason TooLong = new(
-            "personNote.tooLong",
+            "note.tooLong",
             ("max", PersonNote.MaxTrimmedLength)
         );
     }

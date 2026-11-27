@@ -16,6 +16,7 @@ internal sealed class StockKeeperContext(DbContextOptions<StockKeeperContext> op
     {
         // one line per entity; a missing line fails loudly at the first Set<T>()
         modelBuilder.ApplyConfiguration(new PersonConfiguration());
+        modelBuilder.ApplyConfiguration(new ProductConfiguration());
         IgnoreDomainEventsFromAggregateRoots(modelBuilder);
     }
 

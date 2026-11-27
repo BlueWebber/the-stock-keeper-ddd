@@ -16,7 +16,7 @@ partial class StockKeeperContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126055156_RenamePersonToPeople";
+    public override string LastMigrationId => "20261126124050_AddProducts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -58,6 +58,46 @@ partial class StockKeeperContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("People");
+            });
+
+        modelBuilder.Entity("TheStockKeeper.Domain.Products.Product", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("BuyPrice")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateOnly?>("LastRestock")
+                    .HasColumnType("date");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<DateOnly?>("NextRestock")
+                    .HasColumnType("date");
+
+                b.Property<string>("Note")
+                    .HasColumnType("text");
+
+                b.Property<int>("QuantityInStorage")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("SellPrice")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id");
+
+                b.ToTable("Products");
             });
 #pragma warning restore 612, 618
     }

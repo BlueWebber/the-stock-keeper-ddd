@@ -2,7 +2,7 @@
 
 Events are listed in past tense, roughly in the order they happen across the business flow.
 
-- **ProductRegistered** — a new product was added to the catalogue with its name, buy price, and sell price; stock starts at zero.
+- **ProductRegistered** — a new product was added to the catalogue with its name, buy price, and sell price, and optionally the quantity already in storage (zero when not given). With a quantity above zero, its last restock is the day it was added; with none, it has never been restocked.
 - **ProductDetailsChanged** — a product's descriptive details (e.g. name) were corrected.
 - **ProductBuyPriceChanged** — the price we pay suppliers for a product was changed.
 - **ProductSellPriceChanged** — the price we charge customers for a product was changed.
@@ -45,14 +45,16 @@ Events are listed in past tense, roughly in the order they happen across the bus
 
 ## Rules
 
-- **Stock never goes negative.** Confirming a sell invoice or buy return, or adjusting stock, is rejected if any product would drop below zero.
+- **Stock may go negative.** Sales can be entered before the purchases that stocked them (overselling while the paperwork catches up), so confirming a sell invoice or buy return, or adjusting stock, is never rejected for the stock count. A negative count means purchases are missing from the records; showing it is a screen concern, not a rule.
+- **Line quantities are at least one.** Every invoice and return line moves one unit or more.
 - **Invoice line price is always the product price.** Line total = quantity × captured buy/sell price; it cannot be overridden per line.
+- **Prices are independent.** The sell price may be below the buy price: selling at a loss is legitimate (clearing products before they expire). Any "sold at a loss" warning is a screen hint, not a rule.
 - **A product is its stock.** Product and stock are the same row; its version (Postgres `xmin`) changes whenever its price, details, or stock count change.
 - **Stale products block confirmation.** While a document (invoice or return) is a draft, each line remembers the product version it was added or refreshed against. On confirm, if any product's version is newer, the request fails and the user must refresh the draft (re-capturing every line in place) and try again. This is intentional: the product is single-user, and nothing may be confirmed against an outdated price or stock amount.
 - **Versions are draft-only.** The version is only used for the confirm-time check and is not part of the confirmed document. A confirmed invoice or return is a snapshot of the past and is allowed to go stale.
 - **Discount is one fixed amount per invoice.** It reduces the invoice total, never a line price. Applies to both buy and sell invoices; returns have no discount.
 - **Returns carry quantities only, no prices.** Pricing returns at the current product price would create false balances when prices have changed since the original sale/purchase.
-- **Returns are free-standing.** They name a person and products; they don't reference an original invoice and have no quantity cap beyond the stock rule.
+- **Returns are free-standing.** They name a person and products; they don't reference an original invoice and have no quantity cap.
 - **Confirmed invoices and returns are immutable.** There is no cancellation; mistakes are corrected with a return or a stock adjustment.
 - **One role per person, fixed at registration.** A person is either a customer or a supplier, never both, and the role never changes. Someone who both buys and supplies is registered twice, so each entry keeps its own contacts (e.g. work contacts as a supplier, personal contacts as a customer). People are never archived.
 - **Roles gate documents.** Only customers appear on sell invoices/returns; only suppliers on buy invoices/returns.
