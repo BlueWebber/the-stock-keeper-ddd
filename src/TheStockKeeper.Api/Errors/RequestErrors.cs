@@ -17,6 +17,9 @@ internal static class RequestErrors
     // The body is larger than the server accepts (a 413).
     public const string TooLarge = "request.tooLarge";
 
+    // A date-time sent with an offset (Z, +02:00) where the contract takes local wall-clock time only.
+    public const string OffsetNotAllowed = "request.offsetNotAllowed";
+
     // Anything the framework refused that has no code yet: a gap to close, so it's logged as a warning.
     public const string Invalid = "request.invalid";
 
@@ -26,6 +29,7 @@ internal static class RequestErrors
         Required,
         InvalidValue,
         TooLarge,
+        OffsetNotAllowed,
         Invalid,
     };
 }

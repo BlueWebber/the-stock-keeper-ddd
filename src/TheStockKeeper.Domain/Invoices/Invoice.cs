@@ -8,9 +8,10 @@ namespace TheStockKeeper.Domain.Invoices;
     InvoiceId: generated Guid, the identity (used in URLs and the API, hidden on screen)
     SellNumber: from document_counters 'sale' under a lock, gap-free, unique index (where not null)
     BuyNumber: the supplier's number as written on their invoice, not unique (suppliers may wrap)
-    SellNumber XOR BuyNumber: exactly one is present; which one decides the kind (sale or purchase)
+    SellNumber XOR BuyNumber: exactly one is present, which one decides the kind (sale or purchase); guaranteed by
+                              the two factories, CreateSale and CreatePurchase
     IssueDate: DateTime, entered (frontend defaults to now), stored in UTC; must be ≤ server now + 5 minutes,
-               otherwise refused with the server time as a parameter
+               otherwise refused (the frontend compares its clock with the response's Date header)
     CounterpartyId: person ID, not a foreign key (people are hard-deleted); role must match the kind
                     (customer for a sale, supplier for a purchase), checked by the backend
     Net, Tax, Total: stored, sums of the original lines, frozen at issue
@@ -83,16 +84,13 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
         Snapshot = snapshot;
     }
 
-    // Exactly one number: which one is present decides the kind (sale or purchase).
-    private static Result ValidNumbers(int? sellNumber, SupplierBuyNumber? buyNumber)
+    // An invoice records something sold or bought: at least one line. General: it's about the invoice as a whole,
+    // not a field.
+    private static Result HasLines(IReadOnlyCollection<InvoiceLine> lines)
     {
-        if (sellNumber is not null && buyNumber is not null)
+        if (lines.Count is 0)
         {
-            return new Rejected(InvoiceErrors.General.SellNumberWithBuyNumber);
-        }
-        if (sellNumber is null && buyNumber is null)
-        {
-            return new Rejected(InvoiceErrors.General.NoNumber);
+            return new Rejected(InvoiceErrors.General.NoLines);
         }
         return new Success();
     }
@@ -115,64 +113,90 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
     {
         if (issueDate > now.AddMinutes(AllowedClockSkewMinutes))
         {
-            return new Rejected(InvoiceErrors.IssueDate.InTheFuture(now));
+            return new Rejected(InvoiceErrors.IssueDate.InTheFuture);
         }
         return new Success();
     }
 
-    private static Result ValidSequence(IReadOnlyCollection<InvoiceLine> lines)
+    // The caller numbers the lines and gives them their parent, so a break in either is the caller's bug, not
+    // something a user typed: thrown, not returned.
+    private static void GuardSequence(IReadOnlyCollection<InvoiceLine> lines)
     {
-        var seqNum = 1;
+        var expected = 1;
         foreach (var line in lines)
         {
-            if (line.LineNumber != seqNum)
+            if (line.LineNumber != expected)
             {
-                return new Rejected(InvoiceErrors.Lines.SequenceInconsistency(line.LineNumber));
+                throw new ArgumentException(
+                    $"Line numbers must run 1, 2, 3, ... with no gaps; found {line.LineNumber} where {expected} was expected.",
+                    nameof(lines)
+                );
             }
-            seqNum++;
+            expected++;
         }
-
-        return new Success();
     }
 
-    private static Result AllBelongToParent(
-        IReadOnlyCollection<InvoiceLine> lines,
-        InvoiceId parentId
-    )
+    private static void GuardParent(IReadOnlyCollection<InvoiceLine> lines, InvoiceId parentId)
     {
         foreach (var line in lines)
         {
             if (line.ParentId != parentId)
             {
-                return new Rejected(InvoiceErrors.Lines.WrongParentInvoice(line.LineNumber));
+                throw new ArgumentException(
+                    $"Line {line.LineNumber} belongs to invoice {line.ParentId}, not {parentId}.",
+                    nameof(lines)
+                );
             }
         }
-        return new Success();
     }
 
-    // One item = one line.
+    // One item = one line. Every repeat is reported on its own line (by line number, what the frontend speaks), with
+    // the line that has the product first; under the caller's Under(nameof(lines)) it lands at lines.{n}.product.
     private static Result NoDuplicates(IReadOnlyCollection<InvoiceLine> lines)
     {
-        if (
-            lines.GroupBy(line => line.ProductId).FirstOrDefault(same => same.Count() > 1) is
-            { } duplicate
-        )
+        var firstLineOf = new Dictionary<Products.ProductId, int>();
+        var repeats = new List<Result>();
+        foreach (var line in lines)
         {
-            return new Rejected(InvoiceErrors.Lines.DuplicateProduct(duplicate.Key));
+            if (firstLineOf.TryGetValue(line.ProductId, out var firstLine))
+            {
+                repeats.Add(
+                    new Rejected(InvoiceErrors.Product.Duplicate(firstLine))
+                        .Under(nameof(Products.Product))
+                        .Under(line.LineNumber.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                );
+            }
+            else
+            {
+                firstLineOf[line.ProductId] = line.LineNumber;
+            }
         }
-        return new Success();
+        return repeats.Count is 0 ? new Success() : Result.Collect([.. repeats]);
     }
 
-    // Collect needs every part placed (R8), so each check is named after the line field it's about: under the
-    // caller's Under(nameof(lines)) they land at lines.lineNumber, lines.parentId and lines.productId.
-    private static Result ValidLines(IReadOnlyCollection<InvoiceLine> lines, InvoiceId parentId) =>
-        Result.Collect(
-            ValidSequence(lines).Under(nameof(InvoiceLine.LineNumber)),
-            AllBelongToParent(lines, parentId).Under(nameof(InvoiceLine.ParentId)),
-            NoDuplicates(lines).Under(nameof(InvoiceLine.ProductId))
-        );
+    // The kind is chosen by the factory, so exactly one number is present by construction. The counterparty must
+    // be a customer.
+    public static Result<Invoice> CreateSale(
+        InvoiceId id,
+        int sellNumber,
+        DateTime issueDate,
+        DateTime now,
+        IReadOnlyCollection<InvoiceLine> lines,
+        Person counterparty
+    ) => Create(id, sellNumber, null, issueDate, now, lines, counterparty);
 
-    public static Result<Invoice> Create(
+    // The counterparty must be a supplier.
+    public static Result<Invoice> CreatePurchase(
+        InvoiceId id,
+        SupplierBuyNumber buyNumber,
+        DateTime issueDate,
+        DateTime now,
+        IReadOnlyCollection<InvoiceLine> lines,
+        Person counterparty
+    ) => Create(id, null, buyNumber, issueDate, now, lines, counterparty);
+
+    // Only the two factories above call this, each passing exactly one number.
+    private static Result<Invoice> Create(
         InvoiceId id,
         int? sellNumber,
         SupplierBuyNumber? buyNumber,
@@ -182,19 +206,21 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
         Person counterparty
     )
     {
-        // General (unplaced, the use case places it): checked first, because the other checks need the kind.
-        if (ValidNumbers(sellNumber, buyNumber) is Failure numbers)
+        // General (unplaced, the use case places it), and alone: with no lines there's nothing else to check.
+        if (HasLines(lines) is Failure empty)
         {
-            return numbers;
+            return empty;
         }
 
         IReadOnlyCollection<InvoiceLine> copiedLines = [.. lines.OrderBy(l => l.LineNumber)];
+        GuardSequence(copiedLines);
+        GuardParent(copiedLines, id);
 
         var isSale = sellNumber is not null;
         var checks = Result.Collect(
             ValidCounterparty(counterparty, isSale).Under(nameof(counterparty)),
             ValidIssueDate(issueDate, now).Under(nameof(issueDate)),
-            ValidLines(copiedLines, id).Under(nameof(lines))
+            NoDuplicates(copiedLines).Under(nameof(lines))
         );
         if (checks is Failure failure)
         {

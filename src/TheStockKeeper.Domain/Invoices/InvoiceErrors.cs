@@ -7,10 +7,7 @@ public static class InvoiceErrors
 {
     public static class General
     {
-        public static readonly Reason SellNumberWithBuyNumber = new(
-            "invoice.sellNumberWithBuyNumber"
-        );
-        public static readonly Reason NoNumber = new("invoice.noNumber");
+        public static readonly Reason NoLines = new("invoice.noLines");
     }
 
     public static class Counterparty
@@ -21,14 +18,9 @@ public static class InvoiceErrors
 
     public static class IssueDate
     {
-        // The server's time travels with the refusal, so the frontend can tell the user their clock is off.
-        public static Reason InTheFuture(DateTime now) =>
-            new("issueDate.inTheFuture", ("serverTime", now.ToString("O")));
-    }
-
-    public static class LineNumber
-    {
-        public static readonly Reason NotPositive = new("lineNumber.notPositive");
+        // No server time as a parameter: every HTTP response carries a Date header, so the frontend compares its own
+        // clock against that to tell the user their clock is off.
+        public static readonly Reason InTheFuture = new("issueDate.inTheFuture");
     }
 
     public static class Quantity
@@ -45,23 +37,14 @@ public static class InvoiceErrors
         );
     }
 
-    public static class ProductId
+    // A line's product: placed at lines.{n}.product.
+    public static class Product
     {
-        public static readonly Reason Archived = new("productId.archived");
-    }
+        public static readonly Reason Archived = new("product.archived");
 
-    // Placed at lines.lineNumber, lines.parentId and lines.productId (see Invoice.ValidLines), so each code starts
-    // with the field it's about.
-    public static class Lines
-    {
-        public static Reason SequenceInconsistency(int lineNumber) =>
-            new("lineNumber.outOfSequence", ("lineNumber", lineNumber));
-
-        public static Reason WrongParentInvoice(int lineNumber) =>
-            new("parentId.wrongInvoice", ("lineNumber", lineNumber));
-
-        public static Reason DuplicateProduct(Products.ProductId productId) =>
-            new("productId.duplicate", ("productId", productId.ToString()));
+        // firstLine: the line number that already has this product.
+        public static Reason Duplicate(int firstLine) =>
+            new("product.duplicate", ("firstLine", firstLine));
     }
 
     public static class Id

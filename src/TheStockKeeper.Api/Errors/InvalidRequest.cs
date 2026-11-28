@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using TheStockKeeper.Domain.Common.Results;
@@ -64,8 +65,29 @@ internal static class InvalidRequest
             key.StartsWith("$.") ? key[2..]
             : key is "$" ? ""
             : key;
-        string[] path = field.Length is 0 ? [] : field.Split('.');
+        string[] path = field.Length is 0 ? [] : [.. field.Split('.').SelectMany(Segments)];
         return new Issue(path, new Reason(code), isGeneral: path.Length is 0);
+    }
+
+    // The framework spells a collection item as one segment, "lines[0]"; our wire places it twice, as Under("lines")
+    // then Under("1"): the item's own segment, counted from 1 like the line numbers the frontend speaks. So every
+    // collection on the wire counts from 1, the framework's 400s and the handlers' failures alike.
+    private static IEnumerable<string> Segments(string part)
+    {
+        var open = part.IndexOf('[');
+        if (open < 0)
+        {
+            yield return part;
+            yield break;
+        }
+
+        yield return part[..open];
+        foreach (var index in part[(open + 1)..^1].Split("]["))
+        {
+            yield return (int.Parse(index, CultureInfo.InvariantCulture) + 1).ToString(
+                CultureInfo.InvariantCulture
+            );
+        }
     }
 
     private static string Unknown(string key, ModelError error, ILogger logger)

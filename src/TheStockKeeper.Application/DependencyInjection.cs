@@ -15,7 +15,8 @@ public static class DependencyInjection
         builder.Services.AddScoped<GetProductsHandler>();
         builder.Services.AddScoped<CreateProductHandler>();
         builder.Services.AddScoped<GetInvoicesHandler>();
-        builder.Services.AddScoped<IssueInvoiceHandler>();
+        builder.Services.AddScoped<IssueSaleHandler>();
+        builder.Services.AddScoped<IssuePurchaseHandler>();
 
         return builder;
     }

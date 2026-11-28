@@ -6,11 +6,11 @@ public static class InvoiceApplicationErrors
 {
     public static readonly Reason PageLessThanOne = new("page.lessThanOne");
 
-    // A purchase line's price is typed from the supplier's invoice; a sale line takes the product's sell price.
-    public static readonly Reason UnitPriceRequired = new("unitPrice.required");
+    // A wall-clock time that never happened in Cairo: skipped when the clocks went forward (summer time).
+    public static readonly Reason IssueDateSkipped = new("issueDate.skippedByClockChange");
 
-    // The product changed (price, name, stock...) since the draft loaded it: refresh the draft's products.
-    public static readonly Reason StaleProduct = new("version.stale");
+    // A product changed (price, name, stock...) since the draft loaded it: refresh the draft's products.
+    public static readonly Reason StaleProducts = new("invoice.staleProducts");
 
     // Another invoice was issued since the draft opened (a double submit, or a second tab). The parameter is the
     // current value, so the frontend can tell the user and refresh.

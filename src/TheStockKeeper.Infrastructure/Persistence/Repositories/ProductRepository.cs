@@ -25,6 +25,13 @@ internal sealed class ProductRepository(StockKeeperContext db) : IProductReposit
         return products.ToDictionary(p => p.Id);
     }
 
+    // xmin is the concurrency token: EF's UPDATE says WHERE xmin = <original value>, so setting the original value
+    // to the caller's version makes the save check that version instead of the one loaded.
+    public void ExpectVersion(Product product, uint version)
+    {
+        db.Entry(product).Property(p => p.Version).OriginalValue = version;
+    }
+
     // No I/O: stages the insert; the unit of work's SaveChangesAsync writes it.
     public void Add(Product product)
     {

@@ -68,17 +68,41 @@ public sealed class Product : AggregateRoot<ProductId>
         return new Success();
     }
 
-    // REVIEW (added 2026-11-27): stock changes when an invoice is issued. A sale may oversell (stock goes negative,
-    // see specs: overselling is legal); a purchase restocks. Quantities come from invoice lines, already >= 1.
-    public void RecordSale(int quantity)
+    // A movement moves at least one unit: a negative sale would add stock, a zero purchase would mark a restock where
+    // nothing arrived. Checked here, not trusted from callers (invoice lines check it too; a stock adjustment won't).
+    private static Result ValidQuantity(int quantity)
     {
-        QuantityInStorage -= quantity;
+        if (quantity < 1)
+        {
+            return new Rejected(ProductErrors.Quantity.NotPositive);
+        }
+        return new Success();
     }
 
-    public void RecordPurchase(int quantity, DateOnly today)
+    // A sale may oversell: the result may go negative (overselling is legal), the input may not.
+    public Result RecordSale(int quantity)
     {
+        if (ValidQuantity(quantity).Under(nameof(quantity)) is Failure failure)
+        {
+            return failure;
+        }
+
+        QuantityInStorage -= quantity;
+        return new Success();
+    }
+
+    // today = the day it's entered, which is when the supplies typically reach the shelf (the user, 2026-11-28);
+    // it also never moves LastRestock backwards when an older purchase is entered late.
+    public Result RecordPurchase(int quantity, DateOnly today)
+    {
+        if (ValidQuantity(quantity).Under(nameof(quantity)) is Failure failure)
+        {
+            return failure;
+        }
+
         QuantityInStorage += quantity;
         LastRestock = today;
+        return new Success();
     }
 
     public static Result<Product> Create(

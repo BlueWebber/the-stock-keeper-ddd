@@ -36,4 +36,10 @@ public static class ProductErrors
     {
         public static readonly Reason Negative = new("quantityInStorage.negative");
     }
+
+    // A stock movement's quantity (a sale, a purchase).
+    public static class Quantity
+    {
+        public static readonly Reason NotPositive = new("quantity.notPositive");
+    }
 }

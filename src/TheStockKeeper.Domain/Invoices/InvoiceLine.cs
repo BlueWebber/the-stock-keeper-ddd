@@ -101,14 +101,16 @@ public sealed class InvoiceLine : Entity<InvoiceLineId>
         Snapshot = snapshot;
     }
 
-    // Line numbers are the printed Sno: 1, 2, 3, ... (zero and negatives refused).
-    private static Result ValidLineNumber(int lineNumber)
+    // Line numbers are the printed Sno: 1, 2, 3, ... The caller assigns them, so zero or a negative is its bug.
+    private static void GuardLineNumber(int lineNumber)
     {
         if (lineNumber < 1)
         {
-            return new Rejected(InvoiceErrors.LineNumber.NotPositive);
+            throw new ArgumentException(
+                $"Line numbers start at 1; got {lineNumber}.",
+                nameof(lineNumber)
+            );
         }
-        return new Success();
     }
 
     // An invoice line sells or buys something: at least one unit.
@@ -136,7 +138,7 @@ public sealed class InvoiceLine : Entity<InvoiceLineId>
     {
         if (product.ArchivedAt is not null)
         {
-            return new Rejected(InvoiceErrors.ProductId.Archived);
+            return new Rejected(InvoiceErrors.Product.Archived);
         }
         return new Success();
     }
@@ -144,7 +146,28 @@ public sealed class InvoiceLine : Entity<InvoiceLineId>
     public const decimal MinTaxRate = 0m;
     public const decimal MaxTaxRate = 1m;
 
-    public static Result<InvoiceLine> Create(
+    // A sale line sells at the product's current sell price.
+    public static Result<InvoiceLine> CreateSale(
+        InvoiceId parentId,
+        int lineNumber,
+        int quantity,
+        Money discount,
+        decimal taxRate,
+        Product product
+    ) => Create(parentId, lineNumber, quantity, product.SellPrice, discount, taxRate, product);
+
+    // A purchase line buys at the price on the supplier's invoice.
+    public static Result<InvoiceLine> CreatePurchase(
+        InvoiceId parentId,
+        int lineNumber,
+        int quantity,
+        Money unitPrice,
+        Money discount,
+        decimal taxRate,
+        Product product
+    ) => Create(parentId, lineNumber, quantity, unitPrice, discount, taxRate, product);
+
+    private static Result<InvoiceLine> Create(
         InvoiceId parentId,
         int lineNumber,
         int quantity,
@@ -154,12 +177,13 @@ public sealed class InvoiceLine : Entity<InvoiceLineId>
         Product product
     )
     {
+        GuardLineNumber(lineNumber);
+
         // Checks before the arithmetic: Money's operators throw on misuse, so bad input must never reach them.
         var checks = Result.Collect(
-            ValidLineNumber(lineNumber).Under(nameof(lineNumber)),
             ValidQuantity(quantity).Under(nameof(quantity)),
             ValidTaxRate(taxRate).Under(nameof(taxRate)),
-            NotArchived(product).Under(nameof(ProductId))
+            NotArchived(product).Under(nameof(product))
         );
         if (checks is Failure failure)
         {

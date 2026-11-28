@@ -11,4 +11,18 @@ internal sealed class LocalTimeProvider : TimeProvider, ILocalTimeProvider
     public DateOnly Today() => DateOnly.FromDateTime(GetLocalNow().DateTime);
 
     public DateTime UtcNow() => GetUtcNow().UtcDateTime;
+
+    public DateTime? ToUtc(DateTime local)
+    {
+        var unspecified = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        return LocalTimeZone.IsInvalidTime(unspecified)
+            ? null
+            : TimeZoneInfo.ConvertTimeToUtc(unspecified, LocalTimeZone);
+    }
+
+    public DateTime ToLocal(DateTime utc) =>
+        DateTime.SpecifyKind(
+            TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), LocalTimeZone),
+            DateTimeKind.Unspecified
+        );
 }

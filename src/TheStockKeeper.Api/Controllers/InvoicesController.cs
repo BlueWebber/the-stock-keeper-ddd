@@ -3,6 +3,7 @@ using TheStockKeeper.Api.Contracts;
 using TheStockKeeper.Api.Errors;
 using TheStockKeeper.Application.Common;
 using TheStockKeeper.Application.Invoices;
+using TheStockKeeper.Application.Time;
 using TheStockKeeper.Domain.Common.Results;
 
 namespace TheStockKeeper.Api.Controllers;
@@ -11,8 +12,10 @@ namespace TheStockKeeper.Api.Controllers;
 [Route("invoices")]
 public sealed class InvoicesController(
     GetInvoicesHandler getInvoices,
-    IssueInvoiceHandler issueInvoice,
-    IDocumentCounters counters
+    IssueSaleHandler issueSale,
+    IssuePurchaseHandler issuePurchase,
+    IDocumentCounters counters,
+    ILocalTimeProvider time
 ) : ControllerBase
 {
     [HttpGet]
@@ -30,7 +33,7 @@ public sealed class InvoicesController(
             return result.ToProblem(this);
         }
 
-        return Ok(invoices.Select(InvoiceSummaryResponse.From));
+        return Ok(invoices.Select(invoice => InvoiceSummaryResponse.From(invoice, time)));
     }
 
     // What a new draft sends back as lastIssued: the 'invoice' counter's current value. A plain read, no rules.
@@ -45,43 +48,74 @@ public sealed class InvoicesController(
         );
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Issue(
-        [FromBody] IssueInvoiceRequest request,
+    // [Required] has run in both actions: the required fields are present here.
+    [HttpPost("sales")]
+    public async Task<IActionResult> IssueSale(
+        [FromBody] IssueSaleRequest request,
         CancellationToken ct
-    )
-    {
-        // [Required] has run: the required fields are present here.
-        var result = await issueInvoice.HandleAsync(
-            new IssueInvoiceCommand
-            {
-                CounterpartyId = request.CounterpartyId!.Value,
-                IssueDate = request.IssueDate!.Value.UtcDateTime,
-                BuyNumber = request.BuyNumber,
-                LastIssued = request.LastIssued!.Value,
-                Lines =
-                [
-                    .. request.Lines.Select(line => new IssueInvoiceLine
-                    {
-                        ProductId = line.ProductId!.Value,
-                        Version = line.Version!.Value,
-                        Quantity = line.Quantity!.Value,
-                        UnitPrice = line.UnitPrice,
-                        // Contract rule: no discount sent means none.
-                        Discount = line.Discount ?? 0m,
-                        TaxRate = line.TaxRate!.Value,
-                    }),
-                ],
-            },
-            ct
+    ) =>
+        Issued(
+            await issueSale.HandleAsync(
+                new IssueSaleCommand
+                {
+                    Counterparty = request.Counterparty!.Value,
+                    IssueDate = request.IssueDate!.Value,
+                    LastIssued = request.LastIssued!.Value,
+                    Lines =
+                    [
+                        .. request.Lines.Select(line => new IssueSaleLine
+                        {
+                            Product = line.Product!.Value,
+                            Version = line.Version!.Value,
+                            Quantity = line.Quantity!.Value,
+                            // Contract rule: no discount sent means none.
+                            Discount = line.Discount ?? 0m,
+                            TaxRate = line.TaxRate!.Value,
+                        }),
+                    ],
+                },
+                ct
+            )
         );
 
+    [HttpPost("purchases")]
+    public async Task<IActionResult> IssuePurchase(
+        [FromBody] IssuePurchaseRequest request,
+        CancellationToken ct
+    ) =>
+        Issued(
+            await issuePurchase.HandleAsync(
+                new IssuePurchaseCommand
+                {
+                    Counterparty = request.Counterparty!.Value,
+                    IssueDate = request.IssueDate!.Value,
+                    BuyNumber = request.BuyNumber,
+                    LastIssued = request.LastIssued!.Value,
+                    Lines =
+                    [
+                        .. request.Lines.Select(line => new IssuePurchaseLine
+                        {
+                            Product = line.Product!.Value,
+                            Version = line.Version!.Value,
+                            Quantity = line.Quantity!.Value,
+                            UnitPrice = line.UnitPrice!.Value,
+                            Discount = line.Discount ?? 0m,
+                            TaxRate = line.TaxRate!.Value,
+                        }),
+                    ],
+                },
+                ct
+            )
+        );
+
+    private IActionResult Issued(Result<InvoiceSummary> result)
+    {
         if (result is not Success<InvoiceSummary> { Content: var invoice })
         {
             return result.ToProblem(this);
         }
 
         // 201 with the new row; no Location header until GET invoices/{id} exists.
-        return Created((string?)null, InvoiceSummaryResponse.From(invoice));
+        return Created((string?)null, InvoiceSummaryResponse.From(invoice, time));
     }
 }
