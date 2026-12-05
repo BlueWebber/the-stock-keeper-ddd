@@ -30,6 +30,7 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
     public Money Net { get; }
     public Money Tax { get; }
     public Money Total { get; }
+
     // EF fills the field (found by name) when loading; the repository's Include orders it by LineNumber.
     private readonly List<InvoiceLine> _lines = [];
     public IReadOnlyCollection<InvoiceLine> Lines => _lines;
@@ -163,7 +164,11 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
                 repeats.Add(
                     new Rejected(InvoiceErrors.Product.Duplicate(firstLine))
                         .Under(nameof(Products.Product))
-                        .Under(line.LineNumber.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                        .Under(
+                            line.LineNumber.ToString(
+                                System.Globalization.CultureInfo.InvariantCulture
+                            )
+                        )
                 );
             }
             else

@@ -34,9 +34,9 @@ public abstract record PathCollection<TSelf, TEntry>
     // R6
     // Everything is about the whole request, whatever path it had: the use case regroups (a rule the Domain named by
     // parameter can still be a toast on this page). The use case's decision, never the Domain's: an aggregate doesn't
-    // know whether its rule is a toast (a member-facing page) or a field error (an admin form). It regroups one result:
-    // a collected one would merge several fields (or values) into the one general slot, so it throws, whatever the
-    // outcome; make each part general before collecting it.
+    // know whether its rule is a toast (a page with no field for it) or a field error (a form that has one). It
+    // regroups one result: a collected one would merge several fields (or values) into the one general slot, so it
+    // throws, whatever the outcome; make each part general before collecting it.
     public TSelf AsGeneral() =>
         Parts > 1
             ? throw Misuse.RegroupingCollected(Parts)
@@ -44,7 +44,7 @@ public abstract record PathCollection<TSelf, TEntry>
 
     // R7
     // Only what nobody named is general; named entries stay. For a result that is either about the whole request or
-    // about a field the Domain named (Member.PayFines: nothing owed, or the amount). Never merges named places, so a
+    // about a field the Domain named (a rule that names the parameter it refuses). Never merges named places, so a
     // collected result may use it.
     public TSelf AsGeneralUnlessNamed() =>
         Create(Entries.Select(entry => entry.AsGeneralUnlessNamed()), Parts);

@@ -1,6 +1,6 @@
-// The results framework (Exercise 13, Part 0 B; one file per type in this folder since 13b). This file holds only the
-// rules and the type map. Parse with a value object's factory: a Result<T>, typed, its value at the root. The rules
-// are numbered as in the brief; the code that enforces each one says its number (// R8).
+// The results framework, one file per type in this folder. This file holds only the rules and the type map. Parse
+// with a value object's factory: a Result<T>, typed, its value at the root. The rules are numbered; the code that
+// enforces each one says its number (// R8).
 // R1  A throw that could depend on the outcome happens whatever the outcome, so any test that runs the code finds it:
 //     results keep their places (slots, check placement) and how many results went in, success or not.
 //     Exceptions: R10, R15–R18 (reads and branch checks happen on one branch by nature), R19, R20.
@@ -20,9 +20,9 @@
 //     (503: something needed is down, try again later). Only throws when both kinds fail.
 // R11 Collect takes only Result and Result<T>.
 // R12 Every issue has a reason: a code (one word, no whitespace; its format is the app's convention, ours dotted
-//     lowerCamel: loan.limitReached) and parameters (JSON's atoms: a string, a number held as a decimal that a double
+//     lowerCamel: name.tooLong) and parameters (JSON's atoms: a string, a number held as a decimal that a double
 //     holds exactly (an integer within ±(2^53 - 1), a fraction with at most 15 significant digits), or a bool; anything else converted where the reason is declared; names one word).
-//     No message: the client owns the wording (13b).
+//     No message: the client owns the wording.
 // R13 Every failure has at least one issue.
 // R14 Entries are canonical: sorted (path, flag, code, parameters), identical issues are one, equal by content and kind.
 // R15 Read values only from a checked success: `if (collected is not Success success) return

@@ -25,7 +25,7 @@ public sealed class Product : AggregateRoot<ProductId>
     // Soft delete: not null = archived (hidden from lists, refused on new invoice lines, still amendable). UTC.
     public DateTime? ArchivedAt { get; }
 
-    // REVIEW (added 2026-11-27): the row version (Postgres xmin), set by the database on every change. It's on the
+    // The row version (Postgres xmin), set by the database on every change. It's on the
     // aggregate so the product list can hand it to an invoice draft, which sends it back to prove what it saw.
     public uint Version { get; }
 
@@ -91,7 +91,7 @@ public sealed class Product : AggregateRoot<ProductId>
         return new Success();
     }
 
-    // today = the day it's entered, which is when the supplies typically reach the shelf (the user, 2026-11-28);
+    // today = the day it's entered, which is when the supplies typically reach the shelf;
     // it also never moves LastRestock backwards when an older purchase is entered late.
     public Result RecordPurchase(int quantity, DateOnly today)
     {

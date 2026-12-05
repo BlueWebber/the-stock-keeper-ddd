@@ -2,22 +2,22 @@ namespace TheStockKeeper.Domain.Common.Results;
 
 // R1, R8
 // A check is a rule that only answers "allowed or not", with nothing to hand back: a plain Result (not Result<T>),
-// either Success with no value or a failure. `copy.LendTo(memberId)`, `member.Borrow(copyId, today)`,
-// `OneCopyPerBook.CanBorrow(...)`: a yes/no about something the caller already has. Its opposite is a value: a parse
-// or a lookup, a Result<T> whose success carries the thing (`Email.Create(text)`, `FindByIdAsync(id)`).
+// either Success with no value or a failure. `product.RecordSale(quantity)`, `product.RecordPurchase(quantity,
+// today)`: a yes/no about something the caller already has. Its opposite is a value: a parse or a lookup, a Result<T>
+// whose success carries the thing (`Email.Create(text)`, `FindByIdAsync(id)`).
 //
 // Why a check needs its own placement. A value has a slot (its place, kept on both branches), and Collect refuses two
-// values in one slot. A check has no slot: several checks may judge the same field (the copy's "already on loan" and
-// "a copy of this book is already borrowed" both under copyId), so all a check records is whether it was named, made
-// general, or left unplaced. And it must record that even when it passed: a passed check leaves no issue to look at,
-// so without this a forgotten Under would only throw on the day the rule rejects (R1). With it, Collect refuses an
+// values in one slot. A check has no slot: several checks may judge the same field (two rules about one invoice line,
+// both under lines.2), so all a check records is whether it was named, made general, or left unplaced. And it must
+// record that even when it passed: a passed check leaves no issue to look at, so without this a forgotten Under would
+// only throw on the day the rule rejects (R1). With it, Collect refuses an
 // unplaced check whether or not it passed. Outside Collect an unplaced check is fine: the handler places it later.
 //
-// In a handler (BorrowCopy):
+// In a handler (an illustration):
 //   Result.Collect(
-//       copy.LendTo(memberId).Under(nameof(command.CopyId)),             // a check, Named
-//       member.Borrow(copyId, today).AsGeneralUnlessNamed());             // a check, General (or Named, see R7)
-//   Result.Collect(MemberId.From(command.MemberId).Under(...), ...);   // values: their slots, no check (None)
+//       product.RecordSale(quantity).Under("Quantity"),                // a check, Named
+//       other.RecordSale(quantity).AsGeneralUnlessNamed());             // a check, General (or Named, see R7)
+//   Result.Collect(PersonId.From(command.Counterparty).Under(...), ...); // values: their slots, no check (None)
 //
 // A collected result sums up the checks inside it: General if any is, else Named if any is, else None.
 internal enum CheckPlacement

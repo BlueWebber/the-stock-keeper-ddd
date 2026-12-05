@@ -15,10 +15,7 @@ internal sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(i => i.Id).HasConversion<InvoiceIdConverter>();
         builder.Property(i => i.SellNumber);
         // gap-free sale numbers: unique among sales (purchases have none)
-        builder
-            .HasIndex(i => i.SellNumber)
-            .IsUnique()
-            .HasFilter("\"SellNumber\" IS NOT NULL");
+        builder.HasIndex(i => i.SellNumber).IsUnique().HasFilter("\"SellNumber\" IS NOT NULL");
         builder
             .Property(i => i.BuyNumber)
             .HasConversion(b => b!.Value, value => SupplierBuyNumber.FromStorage(value));

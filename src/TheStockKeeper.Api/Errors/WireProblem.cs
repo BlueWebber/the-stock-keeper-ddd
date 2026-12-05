@@ -8,14 +8,14 @@ using MvcJsonOptions = Microsoft.AspNetCore.Mvc.JsonOptions;
 
 namespace TheStockKeeper.Api.Errors;
 
-// Exercise 13b: the one writer of failure bodies (shape B, Part 0 D). Every failure the client can see goes through
+// The one writer of failure bodies. Every failure the client can see goes through
 // here, whatever produced it: a handler's result (ToProblem), the framework's 400s (InvalidRequest), its client-error
 // exceptions (KnownExceptionsHandler). So the wire format is decided in one place, and every status has the same body:
 //
-//   "errors":        { "copyId": [ { "code": "copy.alreadyOnLoan" } ] }                issues under a field
-//   "generalErrors": [ { "code": "loan.limitReached", "parameters": { "max": 3 } } ]  issues about the whole request
+//   "errors":        { "lines.2.product": [ { "code": "product.archived" } ] }                 issues under a field
+//   "generalErrors": [ { "code": "invoice.staleDraft", "parameters": { "lastIssued": 41 } } ]  about the whole request
 //
-// Each member is left out when it's empty, and "parameters" when a reason has none. No "detail" (D2): the client words
+// Each member is left out when it's empty, and "parameters" when a reason has none. No "detail": the client words
 // every failure from its codes; "traceId" (from the ProblemDetailsFactory) is the handle for support.
 internal static class WireProblem
 {

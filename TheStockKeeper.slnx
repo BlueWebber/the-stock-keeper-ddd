@@ -5,4 +5,8 @@
         <Project Path="src/TheStockKeeper.Domain/TheStockKeeper.Domain.csproj" />
         <Project Path="src/TheStockKeeper.Infrastructure/TheStockKeeper.Infrastructure.csproj" />
     </Folder>
+    <Folder Name="/tests/">
+        <Project Path="tests/TheStockKeeper.Api.Tests/TheStockKeeper.Api.Tests.csproj" />
+        <Project Path="tests/TheStockKeeper.Domain.Tests/TheStockKeeper.Domain.Tests.csproj" />
+    </Folder>
 </Solution>

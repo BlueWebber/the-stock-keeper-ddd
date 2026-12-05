@@ -21,7 +21,7 @@ internal sealed class KnownExceptionsHandler(IProblemDetailsService problemDetai
         }
 
         // A client error the framework throws (e.g. a body too large): its own status code, in the shape of every other
-        // failure, with a code (13b). Its message is framework English for a developer, and can name internals, so it
+        // failure, with a code. Its message is framework English for a developer, and can name internals, so it
         // isn't sent. Returning true marks it handled, so it isn't logged, which is right for a client's mistake.
         var code =
             badRequest.StatusCode is StatusCodes.Status413PayloadTooLarge

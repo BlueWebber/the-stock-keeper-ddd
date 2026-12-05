@@ -19,6 +19,7 @@ public sealed record InvoiceSummaryResponse
     // Exactly one of the two: a sale has our SellNumber, a purchase the supplier's BuyNumber.
     public int? SellNumber { get; init; }
     public string? BuyNumber { get; init; }
+
     // Cairo wall-clock time, no offset: the same form the requests take.
     public required DateTime IssueDate { get; init; }
     public required string CounterpartyName { get; init; }

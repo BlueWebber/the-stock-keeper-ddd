@@ -72,7 +72,7 @@ internal static class Misuse
     // A code is the contract the client matches on: a sentence, a blank or a typo'd shape is a bug.
     public static ArgumentException InvalidCode(string? code) =>
         new(
-            $"\"{code}\" isn't a code: a code is one word with no whitespace (\"loan.limitReached\")",
+            $"\"{code}\" isn't a code: a code is one word with no whitespace (\"name.tooLong\")",
             "code"
         );
 

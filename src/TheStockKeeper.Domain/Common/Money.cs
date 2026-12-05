@@ -5,7 +5,7 @@ namespace TheStockKeeper.Domain.Common;
 
 // An amount of money in the stock keeper's only currency, the Egyptian pound (EGP): 100 piastres to the pound, so at
 // most two decimals. Systems with several currencies store the currency too, and refuse to add amounts in different
-// ones; one currency, so it's left out here. (Copied from the learning repo's Money, Exercise 08.)
+// ones; one currency, so it's left out here.
 public sealed record Money : IComparable<Money>, IReconstitutable<Money, decimal>
 {
     public decimal Amount { get; }

@@ -64,8 +64,8 @@ The domain events, written before the code (EventStorming), are in [specs/events
 
 ## Tech
 
-.NET 11 (C# 15) · ASP.NET Core controllers · EF Core 11 with Npgsql · PostgreSQL · CSharpier ·
-Microsoft.CodeAnalysis.BannedApiAnalyzers
+.NET 11 (C# 15) · ASP.NET Core controllers · EF Core 11 with Npgsql · PostgreSQL · xUnit with
+`WebApplicationFactory` · CSharpier · Microsoft.CodeAnalysis.BannedApiAnalyzers
 
 ## Running it
 
@@ -85,6 +85,23 @@ You need the .NET 11 SDK and a PostgreSQL server.
    dotnet run --project src/TheStockKeeper.Api --urls http://localhost:5199
    ```
 
+## Tests
+
+```
+dotnet test
+```
+
+- **`TheStockKeeper.Domain.Tests`**: the domain's rules with no database: value objects, products and stock
+  movements, invoice lines and their arithmetic (discounts, per-line tax rounding), invoices (numbers, counterparty
+  roles, clock skew, duplicate products), and the results framework's core rules.
+- **`TheStockKeeper.Api.Tests`**: end to end over HTTP against a real PostgreSQL database. Each test class gets a
+  throwaway database, migrated with the app's own migrations and dropped afterwards. They cover the wire shape of every
+  kind of error, numbering, double submits, stale drafts (and that a refused invoice rolls back its number and stock),
+  Cairo time zone handling including the skipped daylight-saving hour, and unknown fields refused.
+
+The end-to-end tests use the same connection string as the app (step 1 above, or the environment variable). Only the
+database name is replaced, and the role needs the `CREATEDB` privilege.
+
 ## Layout
 
 ```
@@ -93,5 +110,8 @@ src/
   TheStockKeeper.Application/     One folder per feature: commands, queries, handlers, the ports they need
   TheStockKeeper.Infrastructure/  EF Core: configurations, converters, repositories, query ports, counters
   TheStockKeeper.Api/             Controllers, request/response contracts, the error pipeline (one wire shape)
+tests/
+  TheStockKeeper.Domain.Tests/    Unit tests of the domain and the results framework
+  TheStockKeeper.Api.Tests/       End-to-end tests over HTTP on a throwaway PostgreSQL database
 specs/                            Domain events and the structure diagram
 ```

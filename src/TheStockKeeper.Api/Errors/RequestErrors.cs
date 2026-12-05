@@ -1,6 +1,6 @@
 namespace TheStockKeeper.Api.Errors;
 
-// Exercise 13b: codes for requests that don't fit the HTTP contract (the framework's 400s, and its client errors such as
+// Codes for requests that don't fit the HTTP contract (the framework's 400s, and its client errors such as
 // a body too large). Declared here because only the Api produces them. Constants, not Reasons: [Required(ErrorMessage =
 // ...)] and the model-binding message accessors need a compile-time string; InvalidRequest turns them into reasons.
 internal static class RequestErrors

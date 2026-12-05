@@ -5,8 +5,8 @@ using TheStockKeeper.Domain.Common.Results;
 
 namespace TheStockKeeper.Api.Errors;
 
-// Exercise 13b (D4): the framework's own 400s in the same shape as every other failure, with codes. The codes come from
-// the framework's hooks (the message accessors and [Required]'s ErrorMessage return RequestErrors codes), never from
+// The framework's own 400s in the same shape as every other failure, with codes. The codes come from the
+// framework's hooks (the message accessors and [Required]'s ErrorMessage return RequestErrors codes), never from
 // parsing its English messages. Registered as ApiBehaviorOptions.InvalidModelStateResponseFactory in AddApi.
 internal static class InvalidRequest
 {
@@ -49,7 +49,7 @@ internal static class InvalidRequest
         };
     }
 
-    // "" (an empty body) and "$" (the JSON document) mean the whole body; "$.copyId" is a place inside it.
+    // "" (an empty body) and "$" (the JSON document) mean the whole body; "$.counterparty" is a place inside it.
     private static bool IsBody(string key) =>
         key is "" or "$" || key.StartsWith("$.") || key.StartsWith("$[");
 

@@ -4,7 +4,7 @@ using TheStockKeeper.Domain.Common.Results;
 namespace TheStockKeeper.Api.Errors;
 
 // The edge: a Result that isn't a success, turned into the ProblemDetails the client receives. An extension, so the
-// Domain (where Result lives) never references ASP.NET. The body itself is WireProblem's (shape B, the same for every
+// Domain (where Result lives) never references ASP.NET. The body itself is WireProblem's (the same for every
 // status); this only picks the status.
 internal static class ResultExtensions
 {

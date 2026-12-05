@@ -22,7 +22,10 @@ internal sealed class LocalTimeProvider : TimeProvider, ILocalTimeProvider
 
     public DateTime ToLocal(DateTime utc) =>
         DateTime.SpecifyKind(
-            TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), LocalTimeZone),
+            TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.SpecifyKind(utc, DateTimeKind.Utc),
+                LocalTimeZone
+            ),
             DateTimeKind.Unspecified
         );
 }

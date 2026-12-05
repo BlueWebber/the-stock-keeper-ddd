@@ -4,8 +4,8 @@ using System.Globalization;
 namespace TheStockKeeper.Domain.Common.Results;
 
 // Why an issue failed, for a program: a code naming the rule that refused, and the facts that rule states (its
-// parameters: "at most 3" carries max = 3). No message: the client owns the wording, in every language (13b). Declared
-// once per rule in an XErrors class (MemberErrors.Borrow.LimitReached) and passed whole, so a site can't pair a code
+// parameters: "at most 3" carries max = 3). No message: the client owns the wording, in every language. Declared
+// once per rule in an XErrors class (PersonErrors.Name.TooLong) and passed whole, so a site can't pair a code
 // with the wrong facts.
 public sealed record Reason : IComparable<Reason>
 {
@@ -24,7 +24,7 @@ public sealed record Reason : IComparable<Reason>
 
     // R12
     // Only what's wrong in every format is refused: no code, or whitespace in it (a sentence passed as a code). What a
-    // code looks like (ours: dotted lowerCamel, loan.limitReached; others: E1042, API_KEY_INVALID) is the app's
+    // code looks like (ours: dotted lowerCamel, name.tooLong; others: E1042, API_KEY_INVALID) is the app's
     // convention, pinned by its tests. Checked here, so a declared reason (a static readonly field) is checked when its
     // class is first used.
     public Reason(string code, params (string Name, object Value)[] parameters)
@@ -113,7 +113,7 @@ public sealed record Reason : IComparable<Reason>
         return Parameters.Count.CompareTo(other.Parameters.Count);
     }
 
-    // loan.limitReached { max = 3 }, in invariant spelling (logs are read anywhere).
+    // name.tooLong { max = 128 }, in invariant spelling (logs are read anywhere).
     public override string ToString() =>
         Parameters.Count is 0
             ? Code
