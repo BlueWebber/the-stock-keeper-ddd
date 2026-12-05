@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    # The end-to-end tests create and drop their own databases, so the role needs CREATEDB: the image's
+    # POSTGRES_USER is a superuser.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: stock_keeper
+          POSTGRES_PASSWORD: stock_keeper
+          POSTGRES_DB: stock_keeper
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U stock_keeper"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      ConnectionStrings__StockKeeperContext: Host=localhost;Port=5432;Database=stock_keeper;Username=stock_keeper;Password=stock_keeper
+      DOTNET_NOLOGO: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Check formatting
+        run: dotnet csharpier check .
+
+      - name: Build
+        run: dotnet build --configuration Release
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build

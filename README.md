@@ -1,5 +1,7 @@
 # The Stock Keeper
 
+[![CI](https://github.com/BlueWebber/the-stock-keeper-ddd/actions/workflows/ci.yml/badge.svg)](https://github.com/BlueWebber/the-stock-keeper-ddd/actions/workflows/ci.yml)
+
 A backend for a small shop's records: its customers and suppliers, its products and stock, and the sale and purchase
 invoices that move that stock. Built with Domain-Driven Design and Clean Architecture on .NET 11 and PostgreSQL.
 
@@ -93,14 +95,19 @@ dotnet test
 
 - **`TheStockKeeper.Domain.Tests`**: the domain's rules with no database: value objects, products and stock
   movements, invoice lines and their arithmetic (discounts, per-line tax rounding), invoices (numbers, counterparty
-  roles, clock skew, duplicate products), and the results framework's core rules.
+  roles, clock skew, duplicate products), and the results framework, rule by rule (R1–R20).
 - **`TheStockKeeper.Api.Tests`**: end to end over HTTP against a real PostgreSQL database. Each test class gets a
   throwaway database, migrated with the app's own migrations and dropped afterwards. They cover the wire shape of every
-  kind of error, numbering, double submits, stale drafts (and that a refused invoice rolls back its number and stock),
-  Cairo time zone handling including the skipped daylight-saving hour, and unknown fields refused.
+  kind of error (the framework's own 400s and 413 included), numbering, double submits, stale drafts (and that a
+  refused invoice rolls back its number and stock), Cairo time zone handling including the skipped daylight-saving
+  hour, and unknown fields refused.
+- **Concurrency**: the same draft sent 20 times at once is issued exactly once, refused as a double submit; 20 clerks
+  selling the same product at once, each refreshing on a 409 as the client does, get consecutive numbers with no gaps
+  or duplicates, and the stock adds up.
 
 The end-to-end tests use the same connection string as the app (step 1 above, or the environment variable). Only the
-database name is replaced, and the role needs the `CREATEDB` privilege.
+database name is replaced, and the role needs the `CREATEDB` privilege. CI runs everything on every push, against a
+PostgreSQL service container ([ci.yml](.github/workflows/ci.yml)), after checking the formatting.
 
 ## Layout
 

@@ -13,7 +13,7 @@ namespace TheStockKeeper.Api.Tests.Support;
 //
 // The server comes from the same connection string the app uses (ConnectionStrings__StockKeeperContext, from the
 // environment or the Api's git-ignored .env); only the database name is replaced. The role needs CREATEDB.
-public sealed class StockKeeperApi : IAsyncLifetime
+public class StockKeeperApi : IAsyncLifetime
 {
     private const string Key = "ConnectionStrings__StockKeeperContext";
 
@@ -35,6 +35,7 @@ public sealed class StockKeeperApi : IAsyncLifetime
         }.ConnectionString;
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
+        {
             host.UseEnvironment("Testing")
                 .ConfigureAppConfiguration(
                     (_, config) =>
@@ -44,8 +45,10 @@ public sealed class StockKeeperApi : IAsyncLifetime
                                 ["ConnectionStrings:StockKeeperContext"] = _connectionString,
                             }
                         )
-                )
-        );
+                );
+            ConfigureHost(host);
+        });
+        Configure(_factory);
 
         using (var scope = _factory.Services.CreateScope())
         {
@@ -56,6 +59,13 @@ public sealed class StockKeeperApi : IAsyncLifetime
 
         Client = _factory.CreateClient();
     }
+
+    // For a fixture that adds to the app itself (a test-only controller). Called while the host is built.
+    protected virtual void ConfigureHost(IWebHostBuilder host) { }
+
+    // For a fixture that needs more than the in-memory test server (a real Kestrel, for its limits). Called before the
+    // server starts.
+    protected virtual void Configure(WebApplicationFactory<Program> factory) { }
 
     public async Task DisposeAsync()
     {

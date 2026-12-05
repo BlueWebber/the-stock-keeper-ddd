@@ -8,7 +8,7 @@ namespace TheStockKeeper.Api.Contracts;
 
 public sealed record GetInvoicesRequest
 {
-    [Range(1, int.MaxValue)]
+    // 1-based. A page below 1 is refused by the handler (page.lessThanOne, a 422 with its own code).
     public int Page { get; init; } = 1;
 }
 
