@@ -7,7 +7,7 @@ It's a record keeper, not a till: it doesn't take payments. Its job is to make t
 hand to an accountant, so the design closes the doors that would let a record misrepresent what happened (unlinked,
 unexplained, deleted, or with gaps in its numbering).
 
-The React client lives in its own repository, [the-stock-keeper](../the-stock-keeper).
+The React client lives in its own repository, [the-stock-keeper-frontend](https://github.com/BlueWebber/the-stock-keeper-frontend).
 
 ![The layers, and who depends on whom](specs/stock-keeper-structure.png)
 
