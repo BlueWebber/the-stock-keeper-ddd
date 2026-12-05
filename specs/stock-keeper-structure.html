@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1400px; height: 900px; background: #fff; font-family: "Segoe UI", sans-serif; color: #1d2430; position: relative; }
+  h1 { position: absolute; left: 40px; top: 28px; font-size: 26px; font-weight: 650; }
+  .sub { position: absolute; left: 40px; top: 66px; font-size: 14px; color: #5b6575; }
+  .box { position: absolute; border: 2px solid; border-radius: 12px; padding: 12px 14px; background: #fff; font-size: 13px; line-height: 1.45; }
+  .box h2 { font-size: 17px; margin-bottom: 2px; }
+  .box .role { font-size: 12px; font-style: italic; color: #5b6575; margin-bottom: 8px; }
+  .box b { font-weight: 600; }
+  .box ul { padding-left: 16px; margin-bottom: 6px; }
+  .ext { border-style: dashed; background: #f7f8fa; }
+  .api { border-color: #2f6fd6; } .api h2 { color: #2f6fd6; }
+  .app { border-color: #1f9d6b; } .app h2 { color: #1f9d6b; }
+  .dom { border-color: #c2571a; background: #fff8f3; } .dom h2 { color: #c2571a; }
+  .inf { border-color: #7a4fc9; } .inf h2 { color: #7a4fc9; }
+  .ext { border-color: #8892a2; } .ext h2 { color: #4a5465; }
+  svg { position: absolute; left: 0; top: 0; }
+  .lbl { font-size: 12px; fill: #4a5465; }
+  .flow { position: absolute; left: 40px; top: 790px; width: 1320px; font-size: 13px; border-top: 1px solid #dde1e7; padding-top: 12px; line-height: 1.6; }
+  .flow code { font-family: Consolas, monospace; font-size: 12.5px; background: #f1f3f6; padding: 1px 4px; border-radius: 4px; }
+</style></head><body>
+<h1>The Stock Keeper: project structure</h1>
+<div class="sub">.NET 11 · C# 15 · ASP.NET Core controllers · EF Core 11 + PostgreSQL · four projects, references point inward to the Domain</div>
+
+<div class="box ext" style="left:40px;top:120px;width:200px;height:170px">
+  <h2>Frontend</h2><div class="role">React + Vite SPA (separate repo)</div>
+  People, Stock, Invoices pages; invoice drafts live here only. Shows server error codes under the matching field.
+</div>
+
+<div class="box ext" style="left:40px;top:520px;width:200px;height:140px">
+  <h2>PostgreSQL</h2><div class="role">one database</div>
+  Tables per aggregate, invoice snapshot as jsonb, <b>xmin</b> as row version.
+</div>
+
+<div class="box api" style="left:290px;top:100px;width:260px;height:260px">
+  <h2>Api</h2><div class="role">HTTP edge, no business logic</div>
+  <ul>
+    <li><b>Controllers</b>: People, Products, Invoices</li>
+    <li><b>Contracts</b>: request/response records; missing fields → 400, unknown fields refused</li>
+    <li><b>Errors</b>: <b>WireProblem</b> turns a failed Result into 400 / 404 / 409 / 422 JSON</li>
+    <li><b>Program.cs</b>: composition root (DI)</li>
+  </ul>
+</div>
+
+<div class="box inf" style="left:290px;top:420px;width:260px;height:300px">
+  <h2>Infrastructure</h2><div class="role">implements the Application's ports</div>
+  <ul>
+    <li><b>Persistence</b>: DbContext, EF configurations, value converters, migrations</li>
+    <li><b>Repositories</b>: load/save whole aggregates</li>
+    <li><b>Queries</b>: paged read projections</li>
+    <li><b>Counters</b>: invoice numbers via <code>UPDATE … RETURNING</code> (row lock)</li>
+    <li><b>Time</b>: Cairo local time ↔ UTC</li>
+  </ul>
+</div>
+
+<div class="box app" style="left:630px;top:200px;width:330px;height:420px">
+  <h2>Application</h2><div class="role">use cases: one file each (command + handler)</div>
+  <ul>
+    <li><b>People</b>: RegisterPerson, GetPeople</li>
+    <li><b>Products</b>: CreateProduct, GetProducts</li>
+    <li><b>Invoices</b>: IssueSale, IssuePurchase, GetInvoices</li>
+  </ul>
+  A handler parses raw input into value objects, loads aggregates, calls the domain, saves in one transaction, and tags each error with its request field.
+  <ul style="margin-top:8px">
+    <li><b>Ports</b> (interfaces, defined here): I…Repository (writes, one per aggregate), I…Queries (reads), IUnitOfWork, IDocumentCounters, ILocalTimeProvider</li>
+  </ul>
+</div>
+
+<div class="box dom" style="left:1010px;top:200px;width:350px;height:420px">
+  <h2>Domain</h2><div class="role">business rules; no framework, no database, no clock</div>
+  <ul>
+    <li><b>Aggregates</b>: Person, Product, Invoice (owns its InvoiceLines)</li>
+    <li><b>Amendments</b>: in progress (corrections and returns of an issued invoice)</li>
+    <li><b>Value objects</b>: Money, PersonName, PersonEmail, SupplierBuyNumber, typed IDs</li>
+    <li><b>Common/Results</b>: errors as values (C# 15 unions):<br>Result = Success | Failure<br>Failure = Rejected | NotFound | Conflict | Unavailable</li>
+  </ul>
+  Rules return a Failure instead of throwing; exceptions mean a bug (→ logged 500).
+</div>
+
+<svg width="1400" height="900">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5465"/></marker>
+  </defs>
+  <g stroke="#4a5465" stroke-width="2" fill="none">
+    <path d="M240,205 L288,205" marker-end="url(#a)"/>
+    <path d="M550,300 L628,300" marker-end="url(#a)"/>
+    <path d="M420,360 L420,418" stroke-dasharray="6 5" marker-end="url(#a)"/>
+    <path d="M550,540 L628,540" marker-end="url(#a)"/>
+    <path d="M960,410 L1008,410" marker-end="url(#a)"/>
+    <path d="M550,690 C820,760 1120,730 1185,622" marker-end="url(#a)"/>
+    <path d="M290,580 L242,580" marker-end="url(#a)"/>
+  </g>
+  <text class="lbl" x="246" y="225">HTTP</text>
+  <text class="lbl" x="560" y="292">calls</text>
+  <text class="lbl" x="430" y="395">wires DI only</text>
+  <text class="lbl" x="558" y="518">implements</text><text class="lbl" x="558" y="532">ports</text>
+  <text class="lbl" x="962" y="400">uses</text>
+  <text class="lbl" x="800" y="752">maps aggregates and value objects to tables</text>
+  <text class="lbl" x="244" y="570">SQL</text>
+</svg>
+
+<div class="flow">
+  <b>One request, end to end:</b>
+  <code>POST /invoices/sales</code> → <code>InvoicesController</code> → <code>IssueSaleHandler</code> (parse, load customer + products, lock the counters)
+  → <code>Invoice.CreateSale</code>, <code>Product.RecordSale</code> (rules) → repositories (EF) → commit → 201, or one problem response listing every error by field
+  (<code>lines.2.quantity</code>). Between the four projects, arrows are project references (all pointing toward the Domain); the dashed one exists only so Program.cs can register implementations.
+</div>
+</body></html>
